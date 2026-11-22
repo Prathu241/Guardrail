@@ -250,3 +250,4 @@ To add an action class, write `check(action, ctx, kb, session) -> CheckResult | 
   run from a fresh clone on Python 3.11, 3.12 and 3.13. GitHub Actions runs the same workflow
   (tests on all three versions, the security gate, chaos, Docker build and container smoke test)
   and passed on its first run.
+KV4HPF
