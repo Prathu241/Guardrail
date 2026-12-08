@@ -84,6 +84,8 @@ def record(call: ToolCall, event: dict) -> None:
         reason = (f"[SG-ID-001] BLOCK: agent identity not verified (claimed '{event.get('claimed_agent')}'). "
                   "Signals: bearer token missing, unknown, or issued to a different agent. Policy: every call needs a "
                   "catalogue token matching the claimed agent. Remediation: use the agent's own credential.")
+    if insp and not rule_id.startswith("SG-INJ"):
+        reason += " Also [SG-INJ-001]: instruction-shaped content in the tool result was withheld from the agent."
     rec = {
         "run_id": call.run_id, "agent": call.agent, "tool": call.tool, "decision": event["decision"],
         "reason": reason, "rule_id": rule_id, "args": call.args, "resource": call.resource,
