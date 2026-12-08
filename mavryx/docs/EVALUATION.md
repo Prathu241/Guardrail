@@ -76,11 +76,11 @@ precision, recall and F1 for zone, need type, quantity, urgency and people affec
 **unsupported-claim rate** (claims whose quote is not in the report or that match no gold claim).
 The Agnes run also records calls, retries, failures, median/p95 latency, tokens and cost.
 
-**Status.** Scored live; see `results/BENCHMARK.md`. Two runs were made. The first, without
-JSON mode, lost 1/36 (agnes-2.5-flash) and 4/36 (agnes-3.0-flash) reports to malformed JSON, which
-was rejected safely. JSON mode and one bounded repair re-ask were added. The second run, which is the
-committed one, had 0 failures for both models. Each figure is a single run; LLM output varies
-between runs.
+**Status.** Scored live; see `results/BENCHMARK.md`. An earlier run on the first 36 reports
+without JSON mode lost 1/36 (agnes-2.5-flash) and 4/36 (agnes-3.0-flash) replies to malformed
+JSON, rejected safely; JSON mode and one bounded repair re-ask fixed this. In the committed run
+on 154 reports, agnes-2.5-flash had 0 failures. agnes-3.0-flash lost 2 reports to free-tier rate
+limits (HTTP 429) after 93 retries in total. Each figure is a single run; LLM output varies between runs.
 
 ### 3b. What extraction errors cost the plan
 

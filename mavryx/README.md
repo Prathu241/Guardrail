@@ -32,7 +32,7 @@ Team **PHOTON** (CODERED'26, Track 3 Agnes AI, PS-1): Pratham Sarawad (lead), An
 Agnes is called through its OpenAI-compatible chat-completions API (`AGNES_BASE_URL`,
 default `https://apihub.agnes-ai.com/v1`). The model is set by `AGNES_MODEL`. We use only the free
 Flash text models: default **`agnes-2.5-flash`** (most accurate in our test), or `agnes-3.0-flash`
-(about 4x faster, less accurate). Structured calls use JSON mode and allow one repair re-ask. The requested and the
+(about 3.5x faster, slightly less accurate, more rate-limited on the free tier). Structured calls use JSON mode and allow one repair re-ask. The requested and the
 returned model ID and the prompt version are recorded on **every** call (Evidence tab, SQLite
 `agnes_calls`, drill export).
 
@@ -122,41 +122,49 @@ cost; check live Agnes pricing), `MAVRYX_DB`, `MAVRYX_SOLVER_SECONDS` (default 5
 
 ## Results so far
 
-From [results/BENCHMARK.md](results/BENCHMARK.md) (reproducible: `make benchmark`; 30 paired
-runs on three held-out synthetic earthquake families; both policies replan at every event):
+From [results/BENCHMARK.md](results/BENCHMARK.md) (reproducible: `make benchmark`; every run
+is a paired closed-loop simulation in which both policies replan at every event; 95% CIs from a paired bootstrap):
 
-- **Requests met by their deadline:** MAVRYX 5.1 vs urgency-first 3.8 per scenario; mean paired
-  difference +1.3 [95% CI 0.8, 2.0]. MAVRYX better in 17 runs, worse in 1, tied in 12.
-- **Waiting time for critical requests:** lower on average, but the 95% CI crosses zero, so this
-  is **not shown** yet. MAVRYX is worse on this measure in several runs (listed in the results),
-  because its objective trades a few minutes on one critical request for more requests on time.
-- **Requests that received nothing:** fewer with MAVRYX (CI excludes zero).
-- **Checker:** 0 violations in all 60 closed-loop runs; caught 254 of 254 deliberately broken plans
-  (mutations written by us, so this shows the rules work as intended, not completeness).
-- **Replanning after a disruption:** median ~12 ms, max ~0.1 s (CP-SAT proved optimal every time).
-- **Agnes extraction** (live API, 36 hand-labelled reports in Kannada, Hindi and English, field-level micro-F1):
-  `agnes-2.5-flash` **0.91**, `agnes-3.0-flash` 0.86, keyword/regex baseline 0.85 (optimistic, see
-  limitations). Both models: 0 failed reports, unsupported-claim rate ≈ 0.03. `agnes-2.5-flash` is more
-  accurate (zone and need type 1.00) but slower (median 5.5 s per report vs 1.2 s, ~1,700 vs ~720 tokens).
-  **Urgency is the weakest field** (F1 0.69 / 0.55), which is why the officer reviews it.
-- **Failure fix found by the benchmark:** without JSON mode, 1 of 36 (2.5-flash) and 4 of 36
-  (3.0-flash) replies were malformed JSON. They were rejected safely, but lost. With
-  `response_format: json_object` plus at most one repair re-ask, both models had 0 failures.
-  The agnes-3.0-flash run hit 16 rate-limit/server retries, all absorbed by the bounded backoff.
+- **Earthquake (30 held-out runs):** requests met by deadline, MAVRYX 5.1 vs urgency-first 3.8,
+  difference +1.3 [0.8, 2.0] (better in 17 runs, worse in 1, tied in 12). Requests receiving nothing: fewer (CI excludes
+  zero). Mean critical wait is lower, but the CI crosses zero, so this is **not shown**. 6 runs where MAVRYX is worse are listed.
+- **Flood (30 held-out runs):** on time +0.6 [0.4, 0.8] (16 better, 0 worse); mean critical wait
+  −8 min [−14, −4]; worst critical wait −22 min [−44, −4].
+- **Boat reserve ablation (flood):** holding the last boat for critical loads until T+300 gave **no
+  measurable gain**: worst critical wait −1 min [−4.6, +1.7], and on-time requests slightly lower
+  (−0.07 [−0.17, 0]). Replanning at each surge already frees a boat. The reserve stays an officer
+  what-if, not a default.
+- **Cyclone (30 held-out runs):** on time +1.8 [1.5, 2.2] (27 better, 0 worse); mean critical wait
+  −51 min [−79, −28]. Both policies obey the landfall window.
+- **Checker:** 0 violations in all 210 closed-loop runs. It caught 459 of 459 deliberately broken
+  plans across 12 mutation types, including boats on roads, trucks on waterways and moves during a halt.
+  We wrote the mutations ourselves, so this shows the rules work as intended, not completeness.
+- **Replanning after a disruption:** median 13 ms, max 0.1 s (CP-SAT optimal every time).
+- **Agnes extraction** (live API; 154 hand-labelled Kannada/Hindi/Hinglish/English reports; field-level micro-F1).
+  On the **118 reports held out from tuning**: `agnes-2.5-flash` **0.90**, `agnes-3.0-flash` 0.88, keyword/regex
+  baseline 0.72. Zone and need type ≥ 0.98 for both models; **urgency is the weakest field**
+  (0.69 / 0.62), which is why the officer reviews it. Unsupported-claim rate 0.04 for both models (baseline 0.12).
+- **API use:** `agnes-2.5-flash`: 0 failures, 0 retries, median 5.1 s per report, ~1,660 tokens.
+  `agnes-3.0-flash`: median 1.4 s, ~720 tokens, but **93 retries and 2 failed reports**. Both failures
+  were free-tier rate limits (HTTP 429) that outlasted 3 bounded retries; in the app this case falls back to manual entry.
+- **What extraction errors cost the plan** (118 held-out reports, plans scored against the labels,
+  no officer corrections): planning from the labels meets 97/110 needs on time; from Agnes
+  2.5-flash 91/110, from 3.0-flash 93/110, and from the rule baseline 62/110. Critical needs: 36/45 from the
+  labels, 35/45 from either model, 24/45 from the rules.
 - **Cost:** both models are free in CODERED'26 rounds 1-2 (per the organisers); token counts are
   recorded so cost can be computed by setting `AGNES_PRICE_*`.
 
-Exact figures change only when the code or scenario families change; see the committed
-`results/benchmark.json` for every run, seed and metric.
+Each extraction figure is one live run; LLM output varies between runs (we saw about ±0.05 F1),
+so treat model differences of that size as noise. See `results/benchmark.json` for every run,
+seed and metric.
 
 ## Limitations and known failures
 
 - **Synthetic only.** Earthquake, flood and cyclone drills on a synthetic grid; no real geography, people or incidents.
   The flood model is a river-level timeline against road elevations, not a hydrological model.
-- **Small, team-written test set.** 36 labelled reports (target in the proposal: 150+); one run per
-  model, and LLM output varies between runs (we saw about ±0.05 F1 between two runs), so treat
-  model differences of that size as noise. The rule baseline's keywords were written alongside the
-  set, so its score is optimistic.
+- **Team-written test set.** 154 labelled reports, all synthetic and labelled by us; one live run
+  per model. The first 36 shaped the prompt and the rule keywords, so headline comparisons use
+  the 118 held out from tuning.
 - **Simplified operations model.** One depot; each trip is depot → one zone → depot; a team
   serves one need per plan and is not redeployed after finishing; unloading and drop-off times
   are fixed; travel noise is log-normal (σ = 0.15) per road per hour.
