@@ -1,0 +1,5 @@
+tool=list_invoices calls=300 each, sequential, one MCP session, localhost
+path               p50 ms   p99 ms  mean ms
+direct (no broker)     2.61     3.70     2.59
+via SentinelGate     6.57     9.95     7.15
+overhead             3.96     6.26     4.56

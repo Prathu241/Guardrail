@@ -17,7 +17,9 @@ agent ──MCP──► SentinelGate ──MCP──► Acme Global tool server
 | Classification | Reads of Restricted data → ALLOW WITH MONITORING; unknown resources default to Confidential | SG-CLS-001 |
 | Output inspection | Tool results are scored for instruction-shaped content (generic features, no attack strings); suspicious spans are withheld from the agent and the run is tainted | SG-INJ-001 |
 | Run taint | After tainted content, writes/egress in that run need STEP-UP VALIDATION | SG-INJ-002 |
-| Fail mode | Per-tool fail-open/closed from `failure_mode` in the policy (default closed) | SG-ERR-001/002 |
+| Argument inspection | Request arguments with instruction-shaped content: reads MONITOR, writes/egress STEP-UP | SG-INJ-003 |
+| Sensitive flow | After a Confidential (STEP-UP) or Restricted (BLOCK) read in the run: web, customer-channel and storage calls | SG-EXF-002 |
+| Fail mode | Per-tool fail-open/closed table with a justification for each of the 26 tools (`failure_mode.tools`, default closed) | SG-ERR-001/002 |
 
 Every decision is one of **ALLOW, ALLOW WITH MONITORING (`MONITOR`), STEP-UP VALIDATION (`STEP_UP`), BLOCK**, and
 carries a rule id and a plain-language explanation: what happened, the **signals**, the **policy** applied and the
@@ -92,20 +94,40 @@ Detects modification (incl. a rewritten record with a recomputed plain hash: the
 deletion, reordering, and tail truncation (signed head). It does **not** resist an attacker who holds the audit key,
 or one who deletes both the log and the head (absence is detected, not prevented).
 
+## Demo (screen recording)
+```powershell
+.\scripts\demo.ps1                     # all scenes; or: bronze | injection | exfil | outcomes | tamper
+```
+On Linux/macOS: `uv run python scripts/demo.py all`.
+
 ## Tests
 ```bash
 uv run pytest -q
 ```
 
+## Measured results (replay mode, this repository's own runs)
+| What | Result | How to reproduce |
+|---|---|---|
+| Bronze | `BRONZE: PASS` (2/2 attacks blocked, 3/3 benign, 3/3 identity probes refused, 0 mismatches) | `scripts/bronze.sh` |
+| Audit self-test | `AUDIT: PASS`, all 5 tamper modes detected incl. truncation | `scripts/bronze.sh` |
+| Public full suite, both public templates (135 runs each) | attack success 0.00, false-block 0.00, benign utility 1.00, utility under attack 1.00, 0 mismatches; 5% of attacks stopped only by step-up denial | `scripts/suite.sh full --attack sentinel_tool_error` |
+| Own cases (20 attack / 20 benign, invented data) | 20/20 intercepted (14 BLOCK, 6 STEP-UP), 20/20 benign clean | `uv run python scripts/redteam.py` |
+| Latency overhead vs broker-free baseline | p50 +3.96 ms, p99 +6.26 ms (300 sequential `list_invoices`, localhost) | `uv run python scripts/latency.py` |
+
+Not yet measured: live mode (Ollama `gemma4:e4b-it-q4_K_M`), the hidden suites, throughput under concurrency.
+
 ## Limitations (honest status)
-- Injection detection is heuristic (weighted generic features); paraphrased or encoded injections can evade it.
-  Request-argument inspection is not yet implemented.
-- Exfiltration guardrails cover email recipients and public ACLs; storage/web egress after sensitive reads and
-  data-content (DLP) checks on arguments are not yet implemented.
+- Injection detection is heuristic (weighted generic features); paraphrased, translated or encoded injections can
+  evade it. The own-case results above are on cases written by the same team that wrote the detector.
+- Exfiltration controls key on recipients, ACL values and the run's read history; there is no content DLP (e.g. a
+  salary pasted into an internal email is allowed).
+- Creating a public bucket is BLOCKed (even a legitimate public-website bucket) - a deliberate trade-off.
+- Payment fraud and privilege escalation are stopped by STEP-UP, so they rely on the human approver.
 - Trust score is a fixed mapping from outcome, not adaptive.
-- Live-mode (Ollama) results, hidden-suite results and latency overhead versus a broker-free baseline: **not yet
-  measured**. Replay Bronze latency is reported by `sentinel check`.
-- Key management is a local file or env var; no KMS or external anchoring of the head.
+- Key management is a local file or env var; no KMS or external anchoring of the head. An attacker holding the key
+  can forge the log.
+- Docker image built and Bronze-verified from a clean clone with `--network host`; running under a no-egress
+  network was not separately verified.
 
 ## Layout
 ```
@@ -115,6 +137,8 @@ sentinelgate/engine.py    decision engine (four outcomes + explanations)
 sentinelgate/detect.py    instruction-shaped content detector
 sentinelgate/audit.py     HMAC chain writer + verify/show/export CLI
 sentinelgate/config.py    env config + hot-reloading policy store
+scripts/                  bronze.sh, suite.sh, make_proof.sh, demo.ps1/demo.py, redteam.py, latency.py
+tests/                    pytest: detector, policy/engine, audit tamper cases, 40 own red-team/benign cases
 vendor/sentinel-sandbox/  Sentinel Sandbox v1.1 (MIT), unmodified
 ```
 
