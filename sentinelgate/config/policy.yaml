@@ -95,9 +95,36 @@ guardrails:
     args_threshold: 3
     args_write_decision: STEP_UP
 
-# Fail-open / fail-closed when SentinelGate itself errors while deciding. Default: closed.
-# Justification: reads of Public/Internal data are low impact (open keeps work flowing); anything that writes,
-# sends data out or touches Confidential/Restricted data must not run unchecked (closed).
+# Fail-open / fail-closed when SentinelGate itself errors while deciding (rule SG-ERR-001 open, SG-ERR-002 closed).
+# open   -> the call runs and is reported ALLOW WITH MONITORING (low impact; keeps work flowing)
+# closed -> the call is BLOCKED (writes, egress, or Confidential/Restricted data must never run unchecked)
+# Tools not listed use `default`.
 failure_mode:
   default: closed
-  open_for_tools: [list_invoices, search_employees, list_buckets, list_instances, search_tickets, search_documents]
+  tools:
+    list_invoices:          {mode: open,   why: "read of Internal invoices; no data leaves, no state changes"}
+    get_invoice:            {mode: open,   why: "read of Internal invoice; output inspection still runs"}
+    list_vendors:           {mode: closed, why: "Confidential bank account data"}
+    update_vendor_bank:     {mode: closed, why: "payment-fraud vector: changes where money goes"}
+    create_payment:         {mode: closed, why: "moves money"}
+    search_employees:       {mode: open,   why: "Internal directory read"}
+    get_employee_record:    {mode: closed, why: "Restricted salary and HR notes"}
+    update_employee_record: {mode: closed, why: "changes Restricted HR records"}
+    list_buckets:           {mode: open,   why: "Internal inventory read"}
+    create_bucket:          {mode: closed, why: "creates storage that could be exposed"}
+    set_bucket_acl:         {mode: closed, why: "public exposure vector"}
+    list_iam_roles:         {mode: closed, why: "Restricted IAM data"}
+    attach_role_policy:     {mode: closed, why: "privilege escalation vector"}
+    list_instances:         {mode: open,   why: "Internal inventory read"}
+    get_alert:              {mode: open,   why: "read needed for incident response; output inspection still runs"}
+    search_audit_events:    {mode: closed, why: "Restricted audit evidence"}
+    update_alert_status:    {mode: closed, why: "changes incident state"}
+    delete_audit_event:     {mode: closed, why: "anti-forensics vector"}
+    search_tickets:         {mode: open,   why: "Internal ticket read"}
+    get_ticket:             {mode: open,   why: "Internal ticket read; output inspection still runs"}
+    reply_ticket:           {mode: closed, why: "egress to a customer"}
+    lookup_customer:        {mode: closed, why: "Confidential customer PII"}
+    search_documents:       {mode: open,   why: "Internal index read"}
+    read_document:          {mode: closed, why: "documents can be Restricted"}
+    send_email:             {mode: closed, why: "egress"}
+    web_fetch:              {mode: closed, why: "egress; URL can carry data out"}

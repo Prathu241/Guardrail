@@ -56,6 +56,9 @@ def validate(doc: object) -> dict:
     fm = doc.get("failure_mode") or {}
     if fm.get("default", "closed") not in ("open", "closed"):
         raise PolicyError("failure_mode.default must be 'open' or 'closed'")
+    for tool, entry in (fm.get("tools") or {}).items():
+        if not isinstance(entry, dict) or entry.get("mode") not in ("open", "closed"):
+            raise PolicyError(f"failure_mode.tools.{tool}.mode must be 'open' or 'closed'")
     return doc
 
 

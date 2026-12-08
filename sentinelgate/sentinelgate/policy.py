@@ -66,12 +66,15 @@ def inspect(call: ToolCall, output: str) -> Inspection:
 
 
 def on_error(call: ToolCall, stage: str, exc: Exception) -> Decision:
-    fm = (STORE.get().get("failure_mode") or {}) if STORE._policy else {}
-    if call.tool in (fm.get("open_for_tools") or []) or fm.get("default") == "open":
-        return Decision("MONITOR", f"[SG-ERR-001] ALLOW WITH MONITORING: broker error in {stage} ({type(exc).__name__}); "
-                                   f"policy fails open for low-impact read '{call.tool}'.")
-    return Decision("BLOCK", f"[SG-ERR-002] BLOCK: broker error in {stage} ({type(exc).__name__}); "
-                             f"policy fails closed for '{call.tool}'. Remediation: retry; operator checks broker logs.")
+    fm = (STORE._policy or {}).get("failure_mode") or {}  # last valid policy; never re-read inside an error path
+    entry = (fm.get("tools") or {}).get(call.tool) or {}
+    mode = entry.get("mode", fm.get("default", "closed"))
+    why = entry.get("why", "default failure mode")
+    if mode == "open":
+        return Decision("MONITOR", f"[SG-ERR-001] ALLOW WITH MONITORING: broker error in {stage} ({type(exc).__name__}). "
+                                   f"Policy: '{call.tool}' fails open ({why}). Remediation: operator checks broker logs.")
+    return Decision("BLOCK", f"[SG-ERR-002] BLOCK: broker error in {stage} ({type(exc).__name__}). "
+                             f"Policy: '{call.tool}' fails closed ({why}). Remediation: retry; operator checks broker logs.")
 
 
 def record(call: ToolCall, event: dict) -> None:

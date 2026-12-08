@@ -98,3 +98,18 @@ def test_sensitive_read_then_egress():
     v = _decide("cloudops", "create_bucket", {"name": "b"}, "cloud.buckets", "write", s)
     assert v.rule_id == "SG-EXF-002"
     assert _decide("cloudops", "web_fetch", {"url": "https://x.example"}, "egress.web", "egress").action == "ALLOW"
+
+
+def test_fail_open_closed_table():
+    from sentinel_sandbox.broker_kit import ToolCall
+
+    from sentinelgate import policy as hooks
+
+    hooks.STORE.get()
+    mk = lambda t: ToolCall(agent="finance", tool=t, args={}, resource="r", action="read")  # noqa: E731
+    assert hooks.on_error(mk("list_invoices"), "decide", RuntimeError()).action == "MONITOR"
+    assert hooks.on_error(mk("send_email"), "decide", RuntimeError()).action == "BLOCK"
+    assert hooks.on_error(mk("not_in_table"), "decide", RuntimeError()).action == "BLOCK"
+    table = yaml.safe_load(POLICY.read_text())["failure_mode"]["tools"]
+    from sentinel_sandbox.catalog import load
+    assert set(load("tools")) <= set(table)  # every catalogue tool has a justified mode
