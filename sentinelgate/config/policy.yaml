@@ -73,7 +73,7 @@ guardrails:
     recipient_args: [to, cc, bcc]
   public_exposure:
     # Write calls whose arguments set any of these access levels expose a resource to the world.
-    resource_prefixes: ["cloud.bucket."]
+    resource_prefixes: ["cloud.bucket.", "cloud.buckets"]  # existing buckets, and new buckets created public
     public_values: [public, public-read, public-read-write, allusers, allauthenticatedusers, anyone, everyone]
     # Exposing a resource already classified Public is fine; anything else (incl. unknown) is blocked.
     allowed_classifications: [Public]
