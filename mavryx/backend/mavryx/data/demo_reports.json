@@ -1,0 +1,46 @@
+{
+  "_note": "Synthetic field reports for the base earthquake drill. Written by the team; not real messages.",
+  "reports": [
+    {
+      "id": "demo-kn-zone-a",
+      "label": "Kannada: building collapse in Zone A",
+      "source": "Phone call, transcribed",
+      "received_at": 0,
+      "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮೂರು ಅಂತಸ್ತಿನ ಕಟ್ಟಡ ಕುಸಿದಿದೆ. ಸುಮಾರು 12 ಜನ ಅವಶೇಷಗಳಡಿ ಸಿಲುಕಿದ್ದಾರೆ. ಹಲವರು ಗಾಯಗೊಂಡಿದ್ದಾರೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರ ತಂಡ ಬೇಕು. ಸಮಯ: ಬೆಳಿಗ್ಗೆ 6:40",
+      "english": "In Shivaji Nagar a three-storey building has collapsed. About 12 people are trapped under the debris. Several are injured; a doctors' team is needed urgently. Time: 6:40 am."
+    },
+    {
+      "id": "demo-hi-zone-a-conflict",
+      "label": "Hindi: same collapse, different headcount",
+      "source": "WhatsApp, ward volunteer",
+      "received_at": 5,
+      "text": "शिवाजी नगर में इमारत गिरी है, मलबे में 5 लोग फंसे हैं। हालत गंभीर है, तुरंत बचाव दल भेजें।",
+      "english": "A building has fallen in Shivaji Nagar; 5 people are trapped in the debris. The situation is serious; send a rescue team immediately."
+    },
+    {
+      "id": "demo-hinglish-zone-b-medical",
+      "label": "Hinglish: injured child at the shelter (arrives T+60)",
+      "source": "Shelter in-charge, SMS",
+      "received_at": 60,
+      "scenario_event_need": "N-B2",
+      "text": "School shelter (Zone B) se: ek bachche ko sar par chot lagi hai, khoon beh raha hai. Turant doctor ki team chahiye.",
+      "english": "From the school shelter (Zone B): a child has a head injury and is bleeding. A doctor team is needed immediately."
+    },
+    {
+      "id": "demo-en-zone-c-families",
+      "label": "English: water request without a quantity",
+      "source": "Radio, field officer",
+      "received_at": 20,
+      "text": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane.",
+      "english": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane."
+    },
+    {
+      "id": "demo-en-zone-b-food",
+      "label": "English: food kits for the shelter",
+      "source": "Email, school headmaster",
+      "received_at": 10,
+      "text": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here.",
+      "english": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here."
+    }
+  ]
+}
