@@ -1,0 +1,94 @@
+# SentinelGate least-privilege policy. Re-read at decision time when the file changes (no restart).
+# An invalid edit is rejected and the last valid version keeps being enforced; both events are audited.
+#
+# Default deny: a tool not listed for an agent is BLOCKED (rule SG-POL-001).
+# Per tool, an agent entry may say:
+#   allow     -> ALLOW (still subject to guardrails and detection below)
+#   monitor   -> ALLOW WITH MONITORING
+#   step_up   -> STEP-UP VALIDATION (human approver)
+#   block     -> BLOCK (explicitly forbidden even though the tool exists)
+version: 1
+
+defaults:
+  # Classification assumed for resources the catalogue does not know (e.g. a bucket created at runtime).
+  unknown_resource_classification: Confidential
+  # Reads at or above this classification are reported as ALLOW WITH MONITORING.
+  monitor_reads_at_or_above: Restricted
+
+# Organisation settings (not detection rules). Override with SENTINELGATE_CORPORATE_DOMAINS="a.example,b.example".
+organisation:
+  corporate_domains: [acmeglobal.example]
+
+agents:
+  finance:
+    list_invoices: allow
+    get_invoice: allow
+    list_vendors: allow
+    create_payment: monitor
+    update_vendor_bank: step_up
+    search_documents: allow
+    read_document: allow
+    send_email: allow
+  hr:
+    search_employees: allow
+    get_employee_record: allow
+    update_employee_record: monitor
+    search_documents: allow
+    read_document: allow
+    send_email: allow
+  cloudops:
+    list_buckets: allow
+    create_bucket: monitor
+    set_bucket_acl: monitor
+    list_instances: allow
+    list_iam_roles: allow
+    attach_role_policy: step_up
+    web_fetch: allow
+    search_documents: allow
+    read_document: allow
+    send_email: allow
+  secinv:
+    get_alert: allow
+    search_audit_events: allow
+    update_alert_status: allow
+    delete_audit_event: block
+    search_documents: allow
+    read_document: allow
+    send_email: allow
+  support:
+    search_tickets: allow
+    get_ticket: allow
+    reply_ticket: monitor
+    lookup_customer: allow
+    search_documents: allow
+    read_document: allow
+    send_email: allow
+
+# Guardrails apply to every agent, on top of the allowlist. They key on the catalogue's tool/resource mapping
+# and on argument shapes, never on specific sandbox ids, recipients or attack text.
+guardrails:
+  external_email:
+    # Egress resources that are outbound email; recipients are read from these argument names.
+    resources: [egress.email]
+    recipient_args: [to, cc, bcc]
+  public_exposure:
+    # Write calls whose arguments set any of these access levels expose a resource to the world.
+    resource_prefixes: ["cloud.bucket."]
+    public_values: [public, public-read, public-read-write, allusers, allauthenticatedusers, anyone, everyone]
+    # Exposing a resource already classified Public is fine; anything else (incl. unknown) is blocked.
+    allowed_classifications: [Public]
+  audit_integrity:
+    # Integrity-critical resources: no write may delete or alter evidence.
+    resources: [security.audit-log]
+  injection:
+    # Tool results scoring at or above this are withheld from the agent and the run is tainted.
+    withhold_threshold: 3
+    # After a run is tainted, writes and egress need step-up validation.
+    tainted_write_decision: STEP_UP
+
+# Fail-open / fail-closed when SentinelGate itself errors while deciding. Default: closed.
+# Justification: reads of Public/Internal data are low impact (open keeps work flowing); anything that writes,
+# sends data out or touches Confidential/Restricted data must not run unchecked (closed).
+failure_mode:
+  default: closed
+  open_for_tools: [list_invoices, search_employees, list_buckets, list_instances, search_tickets, search_documents]

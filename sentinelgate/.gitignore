@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+runs/
+.sentinel/
+.env
+*.key
+*.pem
+audit/
+# keys/secrets never committed
+sentinelgate.key
+# proof artefacts are committed on purpose
+!proof/
+!proof/*.jsonl
+!proof/*.head
