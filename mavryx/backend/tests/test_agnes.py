@@ -85,16 +85,30 @@ def test_no_retry_on_400():
     assert len(s.requests) == 1
 
 
-def test_malformed_json_is_rejected():
+def test_malformed_json_is_rejected_after_one_repair():
+    calls = []
+    s = Script('{"claims": [{"zone_id": ', '{"claims": [')
     with pytest.raises(AgnesError) as e:
-        extract_with_agnes(client(Script('{"claims": [{"zone_id": ')), base_drill(), REPORT)
+        extract_with_agnes(client(s, calls), base_drill(), REPORT)
     assert e.value.kind == "schema"
+    assert [c.status for c in calls] == ["error", "error"]  # validation failures are logged as errors
+    assert [c.prompt_version for c in calls] == ["extract-v1", "extract-v1+repair"]
+    assert len(s.requests) == 2
+
+
+def test_repair_recovers_from_one_bad_reply():
+    calls = []
+    s = Script('{"claims": [{"zone_id": ', GOOD)
+    claims, rec = extract_with_agnes(client(s, calls), base_drill(), REPORT)
+    assert claims and rec.prompt_version == "extract-v1+repair"
+    assert s.requests[0]["response_format"] == {"type": "json_object"}
+    assert s.requests[1]["messages"][-2]["role"] == "assistant"  # the bad reply is shown back once
 
 
 def test_schema_violation_is_rejected():
     bad = json.dumps({"claims": [{"zone_id": "A", "need_type": "helicopter", "quote": "x"}]})
     with pytest.raises(AgnesError) as e:
-        extract_with_agnes(client(Script(bad)), base_drill(), REPORT)
+        extract_with_agnes(client(Script(bad, bad)), base_drill(), REPORT)
     assert e.value.kind == "schema"
 
 

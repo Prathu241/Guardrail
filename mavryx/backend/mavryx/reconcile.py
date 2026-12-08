@@ -11,9 +11,9 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
-from .agnes import AgnesClient, AgnesError, CallRecord, parse_json_object
+from .agnes import AgnesClient, CallRecord, chat_json, parse_json_object
 
 RECONCILE_PROMPT_VERSION = "reconcile-v1"
 
@@ -67,12 +67,9 @@ def with_agnes(client: AgnesClient, claims: list[dict]) -> tuple[list[dict], Cal
                 "quote": c.get("quote")} for c in claims]
     msgs = [{"role": "system", "content": RECONCILE_SYSTEM},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
-    text, rec = client.chat("reconcile", RECONCILE_PROMPT_VERSION, msgs, max_tokens=1200)
-    try:
-        links = Links.model_validate(parse_json_object(text)).links
-    except (ValueError, ValidationError) as e:
-        rec.status, rec.error = "error", f"Invalid structured output: {str(e)[:300]}"
-        raise AgnesError("schema", rec.error, rec) from e
+    parsed, rec = chat_json(client, "reconcile", RECONCILE_PROMPT_VERSION, msgs, max_tokens=1200,
+                            parse=lambda t: Links.model_validate(parse_json_object(t)))
+    links = parsed.links
     by_id = {c["id"]: c for c in claims}
     out = []
     for lk in links:

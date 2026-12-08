@@ -25,6 +25,7 @@ class Settings:
     agnes_model: str
     agnes_timeout_s: float
     agnes_max_retries: int
+    agnes_json_mode: bool
     agnes_price_in_per_mtok: float | None
     agnes_price_out_per_mtok: float | None
     db_path: str
@@ -44,6 +45,7 @@ def load() -> Settings:
         agnes_model=os.environ.get("AGNES_MODEL", "agnes-2.5-flash"),
         agnes_timeout_s=float(os.environ.get("AGNES_TIMEOUT_S", "45")),
         agnes_max_retries=int(os.environ.get("AGNES_MAX_RETRIES", "3")),
+        agnes_json_mode=os.environ.get("AGNES_JSON_MODE", "1").lower() not in ("0", "false", "no"),
         agnes_price_in_per_mtok=_float("AGNES_PRICE_IN_PER_MTOK"),
         agnes_price_out_per_mtok=_float("AGNES_PRICE_OUT_PER_MTOK"),
         db_path=os.environ.get("MAVRYX_DB", "mavryx.db"),

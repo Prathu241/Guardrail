@@ -11,9 +11,9 @@ import re
 import unicodedata
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .agnes import AgnesClient, AgnesError, CallRecord, parse_json_object
+from .agnes import AgnesClient, CallRecord, chat_json, parse_json_object
 from .models import NEED_UNIT, Scenario
 
 EXTRACT_PROMPT_VERSION = "extract-v1"
@@ -137,12 +137,8 @@ def extract_with_agnes(client: AgnesClient, scn: Scenario, report_text: str) -> 
     zones = "\n".join(f"  {z.id}: {z.name} (also called: {', '.join(z.aliases) or '-'})" for z in scn.zones())
     msgs = [{"role": "system", "content": EXTRACT_SYSTEM + "\n\nZones in this drill:\n" + zones},
             {"role": "user", "content": f"Report:\n<<<\n{report_text}\n>>>"}]
-    text, rec = client.chat("extract", EXTRACT_PROMPT_VERSION, msgs)
-    try:
-        parsed = AgnesExtraction.model_validate(parse_json_object(text))
-    except (ValueError, ValidationError) as e:
-        rec.status, rec.error = "error", f"Invalid structured output: {str(e)[:300]}"
-        raise AgnesError("schema", rec.error, rec) from e
+    parsed, rec = chat_json(client, "extract", EXTRACT_PROMPT_VERSION, msgs,
+                            parse=lambda t: AgnesExtraction.model_validate(parse_json_object(t)))
     return [review_claim(scn, report_text, c) for c in parsed.claims], rec
 
 

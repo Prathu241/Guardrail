@@ -29,8 +29,9 @@ Team **PHOTON** (CODERED'26, Track 3 Agnes AI, PS-1): Pratham Sarawad (lead), An
 ## Where Agnes is used
 
 Agnes is called through its OpenAI-compatible chat-completions API (`AGNES_BASE_URL`,
-default `https://apihub.agnes-ai.com/v1`). The model is set by `AGNES_MODEL`
-(default **`agnes-2.5-flash`**; `agnes-3.0-flash` also works). The requested and the
+default `https://apihub.agnes-ai.com/v1`). The model is set by `AGNES_MODEL`. We use only the free
+Flash text models: default **`agnes-2.5-flash`** (most accurate in our test), or `agnes-3.0-flash`
+(about 4x faster, less accurate). Structured calls use JSON mode and allow one repair re-ask. The requested and the
 returned model ID and the prompt version are recorded on **every** call (Evidence tab, SQLite
 `agnes_calls`, drill export).
 
@@ -102,16 +103,16 @@ Requires Python 3.11+ and Node 20+.
 ```bash
 make install     # pip install -e backend[dev]; npm ci
 make serve       # builds the UI, serves UI + API on http://127.0.0.1:8000 (API docs at /docs)
-make test        # 43 tests: planner, checker, simulator, Agnes client (scripted server), workflow API
+make test        # 44 tests: planner, checker, simulator, Agnes client (scripted server), workflow API
 make benchmark   # planning + checker + rule-baseline extraction (no key needed)
-make benchmark-agnes   # adds Agnes extraction scoring, latency, retries, tokens, cost (needs AGNES_API_KEY)
+make benchmark-agnes   # adds live Agnes extraction scoring for agnes-2.5-flash and agnes-3.0-flash (needs AGNES_API_KEY; ~6 min)
 ```
 
 Without a key the app still runs: Agnes calls fail visibly ("not configured"), and the
 officer uses manual entry or the rule-based draft. **Use a key for the real demo.**
 
 Configuration (`.env`): `AGNES_API_KEY`, `AGNES_BASE_URL`, `AGNES_MODEL`, `AGNES_TIMEOUT_S`,
-`AGNES_MAX_RETRIES` (default 3), `AGNES_PRICE_IN_PER_MTOK` / `AGNES_PRICE_OUT_PER_MTOK` (to report
+`AGNES_MAX_RETRIES` (default 3), `AGNES_JSON_MODE` (default on), `AGNES_PRICE_IN_PER_MTOK` / `AGNES_PRICE_OUT_PER_MTOK` (to report
 cost; check live Agnes pricing), `MAVRYX_DB`, `MAVRYX_SOLVER_SECONDS` (default 5).
 
 ## Results so far
@@ -128,8 +129,17 @@ runs on three held-out synthetic earthquake families; both policies replan at ev
 - **Checker:** 0 violations in all 60 closed-loop runs; caught 254 of 254 deliberately broken plans
   (mutations written by us, so this shows the rules work as intended, not completeness).
 - **Replanning after a disruption:** median ~12 ms, max ~0.1 s (CP-SAT proved optimal every time).
-- **Agnes extraction: not yet measured.** The scoring harness and 36 hand-labelled reports are
-  in place; run `make benchmark-agnes` with a key. Until then we make no claim about Agnes accuracy.
+- **Agnes extraction** (live API, 36 hand-labelled reports in Kannada, Hindi and English, field-level micro-F1):
+  `agnes-2.5-flash` **0.91**, `agnes-3.0-flash` 0.86, keyword/regex baseline 0.85 (optimistic, see
+  limitations). Both models: 0 failed reports, unsupported-claim rate ≈ 0.03. `agnes-2.5-flash` is more
+  accurate (zone and need type 1.00) but slower (median 5.5 s per report vs 1.2 s, ~1,700 vs ~720 tokens).
+  **Urgency is the weakest field** (F1 0.69 / 0.55), which is why the officer reviews it.
+- **Failure fix found by the benchmark:** without JSON mode, 1 of 36 (2.5-flash) and 4 of 36
+  (3.0-flash) replies were malformed JSON. They were rejected safely, but lost. With
+  `response_format: json_object` plus at most one repair re-ask, both models had 0 failures.
+  The agnes-3.0-flash run hit 16 rate-limit/server retries, all absorbed by the bounded backoff.
+- **Cost:** both models are free in CODERED'26 rounds 1-2 (per the organisers); token counts are
+  recorded so cost can be computed by setting `AGNES_PRICE_*`.
 
 Exact figures change only when the code or scenario families change; see the committed
 `results/benchmark.json` for every run, seed and metric.
@@ -137,9 +147,10 @@ Exact figures change only when the code or scenario families change; see the com
 ## Limitations and known failures
 
 - **Synthetic only.** Earthquake drill on a synthetic grid; no real geography, people or incidents.
-- **Agnes accuracy unmeasured** (see above). The labelled set has 36 reports written by the team
-  (target in the proposal: 150+), and the rule baseline's keywords were written alongside it, so
-  the baseline score is optimistic.
+- **Small, team-written test set.** 36 labelled reports (target in the proposal: 150+); one run per
+  model, and LLM output varies between runs (we saw about ±0.05 F1 between two runs), so treat
+  model differences of that size as noise. The rule baseline's keywords were written alongside the
+  set, so its score is optimistic.
 - **Simplified operations model.** One depot; each trip is depot → one zone → depot; a team
   serves one need per plan and is not redeployed after finishing; unloading and drop-off times
   are fixed; travel noise is log-normal (σ = 0.15) per road per hour.
@@ -148,7 +159,7 @@ Exact figures change only when the code or scenario families change; see the com
 - **In the interactive drill,** trips that departed before the clock are assumed to have left as
   planned; the closed-loop benchmark uses the simulator's observed times instead.
 - **Not yet done:** flood/cyclone rules, demand forecasting and the reserve/two-stage planner
-  described in the Round 1 deck, multi-depot, user study with officers, live Agnes evaluation.
+  described in the Round 1 deck, multi-depot, user study with officers, a 150+ report test set.
 - **Docker image** is built and smoke-tested in CI; it was not built in the authoring environment.
 
 ## Repository layout

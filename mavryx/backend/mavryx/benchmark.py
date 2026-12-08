@@ -11,6 +11,7 @@ script; nothing is typed in by hand.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import platform
@@ -204,7 +205,7 @@ def run_checker_mutations() -> dict:
 
 # ---------------------------------------------------------------- extraction
 
-def run_extraction(use_agnes: bool) -> dict:
+def run_extraction(models: list[str]) -> dict:
     data = json.loads(resources.files("mavryx.data").joinpath("labeled_reports.json").read_text())["reports"]
     scn = base_drill()
     texts, gold = [r["text"] for r in data], [r["gold"] for r in data]
@@ -212,12 +213,12 @@ def run_extraction(use_agnes: bool) -> dict:
     rules = score([extract_with_rules(scn, t) for t in texts], gold, texts)
     rules["seconds"] = round(time.perf_counter() - t0, 3)
     out = {"reports": len(data), "languages": sorted({r["lang"] for r in data}), "rules_baseline": rules,
-           "agnes": None}
-    if use_agnes:
-        s = load()
+           "agnes": None, "agnes_runs": []}
+    for model in models:
+        s = dataclasses.replace(load(), agnes_model=model)
         calls = []
-        client = AgnesClient(s, on_call=lambda rec: calls.append(rec.to_dict()))
-        preds, failures = [], []
+        client = AgnesClient(s, on_call=lambda rec, calls=calls: calls.append(rec.to_dict()))
+        preds, failures, per_report = [], [], []
         t0 = time.perf_counter()
         for r in data:
             try:
@@ -226,10 +227,13 @@ def run_extraction(use_agnes: bool) -> dict:
                 recs = []
                 failures.append({"id": r["id"], "kind": e.kind, "error": e.detail[:200]})
             preds.append(recs)
+            per_report.append({"id": r["id"], "claims": [{**{k: v for k, v in c["fields"].items() if v is not None},
+                                                           "quote": c["quote"], "quote_found": c["quote_found"]}
+                                                          for c in recs]})
         res = score(preds, gold, texts)
         lat = [c["latency_ms"] for c in calls]
         costs = [c["cost_usd"] for c in calls if c["cost_usd"] is not None]
-        res |= {"model_requested": s.agnes_model,
+        res |= {"model_requested": model,
                 "models_returned": sorted({c["model_returned"] for c in calls if c["model_returned"]}),
                 "prompt_version": calls[0]["prompt_version"] if calls else None,
                 "calls": len(calls), "failed_reports": failures, "retries": sum(c["retries"] for c in calls),
@@ -237,9 +241,10 @@ def run_extraction(use_agnes: bool) -> dict:
                 "latency_ms_p95": round(float(np.percentile(lat, 95)), 1) if lat else None,
                 "tokens_in": sum(c["tokens_in"] or 0 for c in calls), "tokens_out": sum(c["tokens_out"] or 0 for c in calls),
                 "cost_usd_total": round(sum(costs), 6) if costs else None,
-                "cost_note": None if costs else "Set AGNES_PRICE_IN_PER_MTOK / AGNES_PRICE_OUT_PER_MTOK to compute cost",
-                "seconds": round(time.perf_counter() - t0, 1)}
-        out["agnes"] = res
+                "cost_note": None if costs else "no per-token price configured; organisers list these models as free in rounds 1-2",
+                "seconds": round(time.perf_counter() - t0, 1), "per_report": per_report}
+        out["agnes_runs"].append(res)
+    out["agnes"] = out["agnes_runs"][0] if out["agnes_runs"] else None
     return out
 
 
@@ -302,14 +307,17 @@ def to_markdown(r: dict) -> str:
                 f"{f['zone_id']['f1']} | {f['need_type']['f1']} | {f['quantity']['f1']} | {f['urgency']['f1']} | "
                 f"{f['people_affected']['f1']} |")
     lines.append(row("Rule baseline (keywords + regex)", rb))
-    if e["agnes"]:
-        a = e["agnes"]
+    for a in e["agnes_runs"]:
         lines.append(row(f"Agnes ({a['model_requested']}, {a['prompt_version']})", a))
-        lines += ["", f"Agnes API: {a['calls']} calls, {a['retries']} retries, {len(a['failed_reports'])} failed reports, "
-                  f"median latency {a['latency_ms_median']} ms (p95 {a['latency_ms_p95']} ms), tokens in/out "
-                  f"{a['tokens_in']}/{a['tokens_out']}, cost {a['cost_usd_total'] if a['cost_usd_total'] is not None else 'not computed'}"
-                  f"{'' if a['cost_note'] is None else ' (' + a['cost_note'] + ')'}; models returned: {a['models_returned']}."]
-    else:
+    for a in e["agnes_runs"]:
+        lines += ["", f"**{a['model_requested']}** API use: {a['calls']} calls, {a['retries']} retries, "
+                  f"{len(a['failed_reports'])} failed reports, median latency {a['latency_ms_median']} ms "
+                  f"(p95 {a['latency_ms_p95']} ms), tokens in/out {a['tokens_in']}/{a['tokens_out']} "
+                  f"({round((a['tokens_in'] + a['tokens_out']) / max(1, a['calls']))} per report), cost "
+                  f"{a['cost_usd_total'] if a['cost_usd_total'] is not None else 'not computed'}"
+                  f"{'' if a['cost_note'] is None else ' (' + a['cost_note'] + ')'}; models returned: {a['models_returned']}; "
+                  f"wall time {a['seconds']} s."]
+    if not e["agnes_runs"]:
         lines += ["", "**Agnes extraction was not scored in this run** (no `AGNES_API_KEY`). "
                   "Run `python -m mavryx.benchmark --agnes` with a key to add it."]
     lines += ["", "## Environment", "", "```", json.dumps(env, indent=2), "```", ""]
@@ -319,6 +327,8 @@ def to_markdown(r: dict) -> str:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--agnes", action="store_true", help="also score Agnes extraction (needs AGNES_API_KEY)")
+    ap.add_argument("--models", default="agnes-2.5-flash,agnes-3.0-flash",
+                    help="comma-separated Agnes models to score with --agnes (default: the free Flash text models)")
     ap.add_argument("--solver-seconds", type=float, default=5.0)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", type=Path, default=OUT)
@@ -331,7 +341,7 @@ def main(argv=None):
                         "workers": a.workers, "git_commit": _git(), "noise_sigma": 0.15},
         "planning": run_planning(a.solver_seconds, a.workers),
         "checker": run_checker_mutations(),
-        "extraction": run_extraction(a.agnes),
+        "extraction": run_extraction([m.strip() for m in a.models.split(",") if m.strip()] if a.agnes else []),
     }
     res["wall_seconds"] = round(time.perf_counter() - t0, 1)
     a.out.mkdir(parents=True, exist_ok=True)

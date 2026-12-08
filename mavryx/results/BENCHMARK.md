@@ -1,6 +1,6 @@
 # MAVRYX benchmark results
 
-Generated 2026-12-08T07:37:43+00:00 by `python -m mavryx.benchmark` (commit 5598dcd). All numbers are measured on **synthetic** scenarios; they are simulation results, not field results.
+Generated 2026-12-08T08:29:31+00:00 by `python -m mavryx.benchmark` (commit bf9ed70). All numbers are measured on **synthetic** scenarios; they are simulation results, not field results.
 
 ## Planning: MAVRYX (CP-SAT) vs urgency-first
 
@@ -16,7 +16,7 @@ Generated 2026-12-08T07:37:43+00:00 by `python -m mavryx.benchmark` (commit 5598
 | Unmet water (litres) (lower is better) | 59.1 | 69.1 | -10 [-30.0, 0.0] | 1 / 0 / 29 |
 | Trips blocked by road closures (lower is better) | 0.033 | 0 | 0.033 [0.0, 0.1] | 0 / 1 / 29 |
 
-**Replanning time after a disruption** (100 replans): MAVRYX median 11.6 ms, p95 57.7 ms, max 101.9 ms; urgency-first median 0.08 ms. CP-SAT statuses: {'OPTIMAL': 130}. Solver limit 5.0 s, 1 workers.
+**Replanning time after a disruption** (100 replans): MAVRYX median 12.7 ms, p95 58.4 ms, max 106.0 ms; urgency-first median 0.09 ms. CP-SAT statuses: {'OPTIMAL': 130}. Solver limit 5.0 s, 1 workers.
 
 **Checker violations in these runs:** MAVRYX 0, urgency-first 0.
 
@@ -54,8 +54,12 @@ Generated 2026-12-08T07:37:43+00:00 by `python -m mavryx.benchmark` (commit 5598
 | Extractor | Micro F1 | Precision | Recall | Unsupported-claim rate | zone F1 | need F1 | quantity F1 | urgency F1 | people F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Rule baseline (keywords + regex) | 0.848 | 0.965 | 0.757 | 0.027 | 0.973 | 0.973 | 0.64 | 0.7 | 0.667 |
+| Agnes (agnes-2.5-flash, extract-v1) | 0.909 | 0.915 | 0.903 | 0.027 | 1.0 | 1.0 | 0.941 | 0.686 | 0.941 |
+| Agnes (agnes-3.0-flash, extract-v1) | 0.862 | 0.902 | 0.826 | 0.028 | 0.972 | 0.972 | 0.909 | 0.554 | 0.941 |
 
-**Agnes extraction was not scored in this run** (no `AGNES_API_KEY`). Run `python -m mavryx.benchmark --agnes` with a key to add it.
+**agnes-2.5-flash** API use: 36 calls, 1 retries, 0 failed reports, median latency 5503.4 ms (p95 10390.8 ms), tokens in/out 29878/32146 (1723 per report), cost not computed (no per-token price configured; organisers list these models as free in rounds 1-2); models returned: ['agnes-2.5-flash']; wall time 247.0 s.
+
+**agnes-3.0-flash** API use: 36 calls, 16 retries, 0 failed reports, median latency 1169.9 ms (p95 9354.7 ms), tokens in/out 21310/4518 (717 per report), cost not computed (no per-token price configured; organisers list these models as free in rounds 1-2); models returned: ['agnes-3.0-flash']; wall time 97.4 s.
 
 ## Environment
 
@@ -68,7 +72,7 @@ Generated 2026-12-08T07:37:43+00:00 by `python -m mavryx.benchmark` (commit 5598
   "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
   "solver_seconds": 5.0,
   "workers": 1,
-  "git_commit": "5598dcd",
+  "git_commit": "bf9ed70",
   "noise_sigma": 0.15
 }
 ```

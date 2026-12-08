@@ -53,7 +53,11 @@ precision, recall and F1 for zone, need type, quantity, urgency and people affec
 **unsupported-claim rate** (claims whose quote is not in the report or that match no gold claim).
 The Agnes run also records calls, retries, failures, median/p95 latency, tokens and cost.
 
-**Status.** Rule baseline: scored. Agnes: **pending** (no key in the build environment).
+**Status.** Scored live; see `results/BENCHMARK.md`. Two runs were made. The first, without
+JSON mode, lost 1/36 (agnes-2.5-flash) and 4/36 (agnes-3.0-flash) reports to malformed JSON, which
+was rejected safely. JSON mode and one bounded repair re-ask were added. The second run, which is the
+committed one, had 0 failures for both models. Each figure is a single run; LLM output varies
+between runs.
 
 ## 4. Failure handling (tested in `backend/tests/test_agnes.py`, `test_workflow.py`)
 
@@ -72,5 +76,5 @@ The Agnes run also records calls, retries, failures, median/p95 latency, tokens 
 
 ## 5. What is not evaluated yet
 
-Agnes extraction accuracy and cost; running the planner on Agnes-extracted vs gold inputs;
+A larger labelled set (150+) and repeated runs per model; running the planner on Agnes-extracted vs gold inputs;
 an operator study (spreadsheet vs MAVRYX, counterbalanced); flood and cyclone scenarios.

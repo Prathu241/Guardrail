@@ -15,6 +15,7 @@ import re
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import httpx
 
@@ -45,11 +46,12 @@ class CallRecord:
 
 
 class AgnesError(Exception):
-    def __init__(self, kind: str, detail: str, record: CallRecord | None = None):
+    def __init__(self, kind: str, detail: str, record: CallRecord | None = None, raw: str | None = None):
         super().__init__(f"{kind}: {detail}")
         self.kind = kind  # not_configured | http | timeout | network | invalid_json | schema
         self.detail = detail
         self.record = record
+        self.raw = raw  # the model's reply, when it was received but failed validation
 
 
 class AgnesClient:
@@ -72,13 +74,18 @@ class AgnesClient:
         self.fault, self._fault_count = mode, 0
 
     # ------------------------------------------------------------------ core call
-    def chat(self, task: str, prompt_version: str, messages: list[dict], max_tokens: int = 2000) -> tuple[str, CallRecord]:
+    def chat(self, task: str, prompt_version: str, messages: list[dict], max_tokens: int = 2000,
+             parse: Callable[[str], Any] | None = None) -> tuple[Any, CallRecord]:
+        """One Agnes call. With `parse`, the reply is validated inside the call, so a reply that fails
+        validation is logged as an error (kind "schema") rather than as a successful call."""
         rec = CallRecord(task=task, prompt_version=prompt_version, model_requested=self.s.agnes_model, fault=self.fault)
         if not self.configured and self.fault == "none":
             rec.status, rec.error = "error", "AGNES_API_KEY is not set"
             self._emit(rec)
             raise AgnesError("not_configured", "Agnes API key is not configured on the server", rec)
         body = {"model": self.s.agnes_model, "messages": messages, "temperature": 0, "max_tokens": max_tokens}
+        if parse is not None and self.s.agnes_json_mode:
+            body["response_format"] = {"type": "json_object"}
         t0 = time.perf_counter()
         attempt = 0
         try:
@@ -115,7 +122,12 @@ class AgnesClient:
                         and rec.tokens_in is not None and rec.tokens_out is not None):
                     rec.cost_usd = round(rec.tokens_in / 1e6 * self.s.agnes_price_in_per_mtok
                                          + rec.tokens_out / 1e6 * self.s.agnes_price_out_per_mtok, 6)
-                return text, rec
+                if parse is None:
+                    return text, rec
+                try:
+                    return parse(text), rec
+                except Exception as e:  # noqa: BLE001 - any parse/validation failure is a schema error
+                    raise AgnesError("schema", f"Invalid structured output: {str(e)[:300]}", rec, raw=text) from e
         except AgnesError as e:
             rec.status, rec.error = "error", e.detail
             raise
@@ -174,3 +186,24 @@ def parse_json_object(text: str) -> dict:
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
     return obj
+
+
+def chat_json(client: AgnesClient, task: str, prompt_version: str, messages: list[dict],
+              parse: Callable[[str], Any], max_tokens: int = 2000, repairs: int = 1) -> tuple[Any, CallRecord]:
+    """Structured call with at most `repairs` re-asks when the reply fails validation.
+    Each attempt is logged separately; a repair attempt carries the prompt version "<v>+repair"."""
+    msgs = list(messages)
+    version = prompt_version
+    for attempt in range(repairs + 1):
+        try:
+            return client.chat(task, version, msgs, max_tokens, parse=parse)
+        except AgnesError as e:
+            if e.kind != "schema" or attempt == repairs or e.raw is None:
+                raise
+            msgs = messages + [
+                {"role": "assistant", "content": e.raw[:6000]},
+                {"role": "user", "content": f"That reply could not be used ({e.detail[:200]}). "
+                                            "Reply again with only the corrected JSON object, nothing else."},
+            ]
+            version = f"{prompt_version}+repair"
+    raise AssertionError("unreachable")

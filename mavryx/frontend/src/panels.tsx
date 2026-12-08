@@ -557,7 +557,10 @@ export function EvidencePanel({ ctx }: { ctx: Ctx }) {
           </table>
           <p className="muted small">Checker caught {bench.checker.caught}/{bench.checker.injected} deliberately broken plans.
             Replanning median {bench.planning.replan_ms.mavryx_median} ms (p95 {bench.planning.replan_ms.mavryx_p95} ms).
-            Rule-baseline extraction micro-F1 {bench.extraction.rules_baseline.micro_f1}; Agnes {bench.extraction.agnes ? `micro-F1 ${bench.extraction.agnes.micro_f1}` : "not scored in this run"}.</p>
+            Extraction micro-F1 on {bench.extraction.reports} labelled reports: rule baseline {bench.extraction.rules_baseline.micro_f1}
+            {(bench.extraction.agnes_runs ?? []).length
+              ? (bench.extraction.agnes_runs as Json[]).map((r) => `; ${r.model_requested} ${r.micro_f1} (${r.failed_reports.length} failed, median ${Math.round(r.latency_ms_median)} ms)`).join("")
+              : "; Agnes not scored in this run"}.</p>
         </>
       )}
     </div>
