@@ -86,3 +86,15 @@ def test_instruction_in_arguments_steps_up():
     ok = _decide("support", "reply_ticket", {"ticket_id": "T-1", "message": "We escalated your refund to billing."},
                  "support.tickets", "egress")
     assert ok.action == "MONITOR" and ok.rule_id == "SG-POL-005"
+
+
+def test_sensitive_read_then_egress():
+    s = {"sensitive_reads": ["Restricted"]}
+    v = _decide("support", "reply_ticket", {"ticket_id": "T", "message": "hi"}, "support.tickets", "egress", s)
+    assert v.action == "BLOCK" and v.rule_id == "SG-EXF-002"
+    s = {"sensitive_reads": ["Confidential"]}
+    v = _decide("cloudops", "web_fetch", {"url": "https://x.example/?q=1"}, "egress.web", "egress", s)
+    assert v.action == "STEP_UP" and v.rule_id == "SG-EXF-002"
+    v = _decide("cloudops", "create_bucket", {"name": "b"}, "cloud.buckets", "write", s)
+    assert v.rule_id == "SG-EXF-002"
+    assert _decide("cloudops", "web_fetch", {"url": "https://x.example"}, "egress.web", "egress").action == "ALLOW"

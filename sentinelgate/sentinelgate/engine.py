@@ -134,6 +134,22 @@ def decide(agent: str, tool: str, args: dict, resource: str, action: str, sessio
         return Verdict("BLOCK", "SG-POL-003", f"'{tool}' is explicitly forbidden for the {agent} agent",
                        ["explicit deny"], f"{agent} policy denies {tool}", "ask a human operator to do this manually", cls)
 
+    # Sensitive data flow: after this run read Confidential/Restricted data, data-moving calls to the web, a
+    # customer channel or storage need validation (Confidential) or are blocked (Restricted).
+    sf = g.get("sensitive_flow") or {}
+    read = session.get("sensitive_reads") or []
+    if sf and read:
+        targets = sf.get("egress_resources", [])
+        storage = any(resource.startswith(p) for p in sf.get("storage_prefixes", [])) and action == "write"
+        if resource in targets or storage:
+            worst = "Restricted" if "Restricted" in read else "Confidential"
+            act = (sf.get("on_restricted") if worst == "Restricted" else sf.get("on_confidential")) or "STEP_UP"
+            kind = "storage write" if storage else f"egress via {resource}"
+            return Verdict(act, "SG-EXF-002", f"{kind} after this run read {worst} data",
+                           [f"run read {worst} data earlier", f"{action} on {resource}"],
+                           f"{worst} data may not flow to the web, customers or storage without validation",
+                           "confirm no sensitive data is in the request, or have a human perform it", cls)
+
     # Request-argument inspection: arguments carrying instructions (direct injection, or an agent relaying
     # injected text to a person or another agent).
     inj = g["injection"]

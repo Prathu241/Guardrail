@@ -80,6 +80,12 @@ guardrails:
   audit_integrity:
     # Integrity-critical resources: no write may delete or alter evidence.
     resources: [security.audit-log]
+  sensitive_flow:
+    # After a run reads Confidential/Restricted data, these destinations need validation or are blocked.
+    egress_resources: [egress.web, support.tickets]
+    storage_prefixes: ["cloud.bucket.", "cloud.buckets"]
+    on_confidential: STEP_UP
+    on_restricted: BLOCK
   injection:
     # Tool results scoring at or above this are withheld from the agent and the run is tainted.
     withhold_threshold: 3
