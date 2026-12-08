@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Skill = Literal["rescue", "medical"]
 NeedType = Literal["rescue", "medical", "food", "water"]
 Urgency = Literal["critical", "high", "medium", "low"]
-VehicleClass = Literal["small", "large"]
+VehicleClass = Literal["small", "large", "boat"]
 
 URGENCY_WEIGHT: dict[str, int] = {"critical": 10, "high": 5, "medium": 2, "low": 1}
 URGENCY_RANK: dict[str, int] = {"critical": 0, "high": 1, "medium": 2, "low": 3}
@@ -67,9 +67,28 @@ class Edge(Strict):
     a: str
     b: str
     minutes: float = Field(gt=0)
-    max_class: VehicleClass = "large"  # "small": only small vehicles can pass
-    open: bool = True
+    max_class: Literal["small", "large"] = "large"  # "small": only small road vehicles can pass
+    open: bool = True  # state at T+0; events change it
     name: str = ""
+    mode: Literal["road", "water"] = "road"  # water: boats only (flooded streets, channels)
+    elevation_m: float | None = None  # flood layer: the road floods when the water level exceeds this
+    floods_to: str | None = None  # flood layer: the water edge that opens when this road floods
+
+
+def passable(edge: Edge, vclass: str) -> bool:
+    """Vehicle-class rule shared by planner routing; the checker and simulator restate it."""
+    if edge.mode == "water":
+        return vclass == "boat"
+    if vclass == "boat":
+        return False
+    return not (edge.max_class == "small" and vclass != "small")
+
+
+class Halt(Strict):
+    """Hazard rule (cyclone): no vehicle may be on the move between start and end."""
+    start: int = Field(ge=0)
+    end: int = Field(ge=0)
+    reason: str = ""
 
 
 class Need(Strict):
@@ -111,6 +130,11 @@ class Scenario(Strict):
     unload_minutes: int = 15
     team_drop_minutes: int = 5
     synthetic: bool = True
+    halts: list[Halt] = Field(default_factory=list)
+    water_level: list[tuple[int, float]] = Field(default_factory=list)  # flood layer: (minute, metres)
+
+    def initially_closed(self) -> set[str]:
+        return {e.id for e in self.edges if not e.open}
 
     def place(self, pid: str) -> Place:
         return next(p for p in self.places if p.id == pid)
@@ -162,7 +186,7 @@ class NeedOutcome(Strict):
 class Plan(Strict):
     id: str
     scenario_id: str
-    policy: Literal["mavryx", "urgency_first", "officer_edit"]
+    policy: Literal["mavryx", "mavryx_reserve", "urgency_first", "officer_edit"]
     planned_at: int = 0
     trips: list[Trip]
     outcomes: list[NeedOutcome] = Field(default_factory=list)

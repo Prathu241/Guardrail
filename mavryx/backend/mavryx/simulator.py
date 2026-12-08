@@ -70,6 +70,23 @@ class World:
                 (closed.add if kind == "c" else closed.discard)(eid)
         return closed
 
+    @staticmethod
+    def _class_ok(e, vclass: str) -> bool:
+        if e.mode == "water":
+            return vclass == "boat"
+        if vclass == "boat":
+            return False
+        return not (e.max_class == "small" and vclass != "small")
+
+    def shelter(self, t: float, log: list, trip_id: str, vehicle_id: str) -> float:
+        """Cyclone rule: a vehicle that would move inside a no-movement window waits it out."""
+        for h in self.scn.halts:
+            if h.start <= t < h.end:
+                log.append({"t": round(t), "type": "shelter", "trip": trip_id, "vehicle": vehicle_id,
+                            "detail": f"No movement until T+{h.end}" + (f" ({h.reason})" if h.reason else "")})
+                return float(h.end)
+        return t
+
     def noise(self, edge_id: str, t: float) -> float:
         h = 2166136261
         for ch in f"{self.seed}|{edge_id}|{int(t // 60)}".encode():
@@ -86,7 +103,7 @@ class World:
             if d > dist[u]:
                 continue
             for v, e in self.adj.get(u, []):
-                if e.id in closed or (e.max_class == "small" and vclass != "small"):
+                if e.id in closed or not self._class_ok(e, vclass):
                     continue
                 if d + e.minutes < dist.get(v, math.inf):
                     dist[v], prev[v] = d + e.minutes, u
@@ -103,6 +120,7 @@ class World:
         node = src
         planned = self._route(src, dst, vehicle.vclass, t) or []
         while node != dst:
+            t = self.shelter(t, log, trip_id, vehicle.id)
             path = self._route(node, dst, vehicle.vclass, t)
             if path is None:
                 log.append({"t": round(t), "type": "blocked", "trip": trip_id, "vehicle": vehicle.id, "at": node,
@@ -114,7 +132,7 @@ class World:
             planned = path
             nxt = path[1]
             e = next(e for v, e in self.adj[node] if v == nxt and e.id not in self.closed_at(t)
-                     and not (e.max_class == "small" and vehicle.vclass != "small"))
+                     and self._class_ok(e, vehicle.vclass))
             t += e.minutes * vehicle.speed_factor * self.noise(e.id, t)
             node = nxt
         return t, True, node
@@ -236,7 +254,7 @@ def simulate(scn: Scenario, policy: Policy | None, policy_name: str, seed: int =
             res.log.append({"t": ev.at, "type": "event", "detail": f"New request {ev.need.id}: {ev.need.quantity} "
                             f"{ev.need.unit} of {ev.need.need_type} in zone {ev.need.zone} ({ev.need.urgency})"})
         else:
-            res.log.append({"t": ev.at, "type": "event", "detail": f"Road {ev.edge_id} {'closed' if ev.kind == 'close_route' else 'reopened'}"
+            res.log.append({"t": ev.at, "type": "event", "detail": f"Route {ev.edge_id} {'closed' if ev.kind == 'close_route' else 'opened'}"
                             + (f": {ev.note}" if ev.note else "")})
         if replan_on_events and policy is not None:
             replan(ev.at)

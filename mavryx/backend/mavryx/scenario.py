@@ -15,6 +15,13 @@ from .routing import shortest_path
 
 DEV_FAMILIES = ["dev-standard", "dev-tight-stock"]
 HELDOUT_FAMILIES = ["holdout-sparse-fleet", "holdout-many-zones", "holdout-late-surge"]
+HAZARD_HELDOUT = {"flood": "holdout-flood-surge", "cyclone": "holdout-cyclone-landfall"}
+
+
+def drill(hazard: str = "earthquake") -> Scenario:
+    """The hand-written demo drill for a hazard."""
+    from . import hazards
+    return {"earthquake": base_drill, "flood": hazards.flood_drill, "cyclone": hazards.cyclone_drill}[hazard]()
 
 _ZONE_POS = {
     "A": (430, 470, "Zone A - Shivaji Nagar", ["shivaji nagar", "zone a", "ಶಿವಾಜಿ ನಗರ", "शिवाजी नगर"]),
@@ -106,6 +113,11 @@ _BASE_EDGES = [
 
 
 def generate(family: str, seed: int) -> Scenario:
+    from . import hazards
+    if family in hazards.FLOOD_FAMILIES:
+        return hazards.generate_flood(family, seed, np.random.default_rng(_stable_seed(family, seed)))
+    if family in hazards.CYCLONE_FAMILIES:
+        return hazards.generate_cyclone(family, seed, np.random.default_rng(_stable_seed(family, seed)))
     if family not in _FAMILY:
         raise ValueError(f"unknown scenario family {family!r}")
     n_zones, n_large, n_small, crews, medics, stock_f, n_close, n_new, dl_scale = _FAMILY[family]

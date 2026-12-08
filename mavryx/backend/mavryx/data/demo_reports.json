@@ -7,7 +7,8 @@
       "source": "Phone call, transcribed",
       "received_at": 0,
       "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮೂರು ಅಂತಸ್ತಿನ ಕಟ್ಟಡ ಕುಸಿದಿದೆ. ಸುಮಾರು 12 ಜನ ಅವಶೇಷಗಳಡಿ ಸಿಲುಕಿದ್ದಾರೆ. ಹಲವರು ಗಾಯಗೊಂಡಿದ್ದಾರೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರ ತಂಡ ಬೇಕು. ಸಮಯ: ಬೆಳಿಗ್ಗೆ 6:40",
-      "english": "In Shivaji Nagar a three-storey building has collapsed. About 12 people are trapped under the debris. Several are injured; a doctors' team is needed urgently. Time: 6:40 am."
+      "english": "In Shivaji Nagar a three-storey building has collapsed. About 12 people are trapped under the debris. Several are injured; a doctors' team is needed urgently. Time: 6:40 am.",
+      "drill": "earthquake"
     },
     {
       "id": "demo-hi-zone-a-conflict",
@@ -15,7 +16,8 @@
       "source": "WhatsApp, ward volunteer",
       "received_at": 5,
       "text": "शिवाजी नगर में इमारत गिरी है, मलबे में 5 लोग फंसे हैं। हालत गंभीर है, तुरंत बचाव दल भेजें।",
-      "english": "A building has fallen in Shivaji Nagar; 5 people are trapped in the debris. The situation is serious; send a rescue team immediately."
+      "english": "A building has fallen in Shivaji Nagar; 5 people are trapped in the debris. The situation is serious; send a rescue team immediately.",
+      "drill": "earthquake"
     },
     {
       "id": "demo-hinglish-zone-b-medical",
@@ -24,7 +26,8 @@
       "received_at": 60,
       "scenario_event_need": "N-B2",
       "text": "School shelter (Zone B) se: ek bachche ko sar par chot lagi hai, khoon beh raha hai. Turant doctor ki team chahiye.",
-      "english": "From the school shelter (Zone B): a child has a head injury and is bleeding. A doctor team is needed immediately."
+      "english": "From the school shelter (Zone B): a child has a head injury and is bleeding. A doctor team is needed immediately.",
+      "drill": "earthquake"
     },
     {
       "id": "demo-en-zone-c-families",
@@ -32,7 +35,8 @@
       "source": "Radio, field officer",
       "received_at": 20,
       "text": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane.",
-      "english": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane."
+      "english": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane.",
+      "drill": "earthquake"
     },
     {
       "id": "demo-en-zone-b-food",
@@ -40,7 +44,75 @@
       "source": "Email, school headmaster",
       "received_at": 10,
       "text": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here.",
-      "english": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here."
+      "english": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here.",
+      "drill": "earthquake"
+    },
+    {
+      "id": "demo-kn-flood-rooftops",
+      "drill": "flood",
+      "label": "Kannada: people on rooftops in Zone A",
+      "source": "Phone call, transcribed",
+      "received_at": 0,
+      "text": "ಕಾವೇರಿ ನಗರದಲ್ಲಿ ನೀರು ಮನೆಗಳ ಛಾವಣಿಯವರೆಗೆ ಬಂದಿದೆ. ಸುಮಾರು 20 ಜನ ಛಾವಣಿಗಳ ಮೇಲೆ ಸಿಲುಕಿದ್ದಾರೆ. ತಕ್ಷಣ ದೋಣಿ ಮತ್ತು ಎರಡು ರಕ್ಷಣಾ ತಂಡಗಳನ್ನು ಕಳುಹಿಸಿ.",
+      "english": "In Kaveri Nagar the water has reached the rooftops. About 20 people are stuck on roofs. Send a boat and two rescue teams immediately."
+    },
+    {
+      "id": "demo-hi-flood-temple",
+      "drill": "flood",
+      "label": "Hindi: injured people at the temple in Zone A",
+      "source": "WhatsApp, ward volunteer",
+      "received_at": 5,
+      "text": "कावेरी नगर के मंदिर में कुछ घायल लोग रुके हैं, एक डॉक्टर टीम चाहिए, आज दोपहर तक।",
+      "english": "Some injured people are sheltering at the temple in Kaveri Nagar; one doctor team is needed by this afternoon."
+    },
+    {
+      "id": "demo-hinglish-flood-surge",
+      "drill": "flood",
+      "label": "Hinglish: rooftop family, water rising (arrives T+160)",
+      "source": "Helpline, SMS",
+      "received_at": 160,
+      "scenario_event_need": "N-A3",
+      "text": "Kaveri Nagar se call: ek parivaar chhat par fansa hai, paani badh raha hai, turant boat aur rescue team bhejo.",
+      "english": "Call from Kaveri Nagar: a family is stuck on a roof and the water is rising; send a boat and rescue team now."
+    },
+    {
+      "id": "demo-en-flood-capsized",
+      "drill": "flood",
+      "label": "English: boat capsized at the riverside village (arrives T+200)",
+      "source": "Radio, field officer",
+      "received_at": 200,
+      "scenario_event_need": "N-C3",
+      "text": "Riverside village: a country boat capsized near the ghat, 3 people in the water. Need one rescue crew immediately.",
+      "english": "Riverside village: a country boat capsized near the ghat, 3 people in the water. Need one rescue crew immediately."
+    },
+    {
+      "id": "demo-hi-cyclone-evacuate",
+      "drill": "cyclone",
+      "label": "Hindi: evacuate the fishing hamlet before landfall",
+      "source": "Phone call, transcribed",
+      "received_at": 0,
+      "text": "मछुआरों की बस्ती में 30 परिवार अभी भी हैं, तूफान आने से पहले निकालना है, दो बचाव दल तुरंत भेजिए।",
+      "english": "30 families are still in the fishing hamlet; they must be evacuated before the storm arrives. Send two rescue teams immediately."
+    },
+    {
+      "id": "demo-kn-cyclone-collapse",
+      "drill": "cyclone",
+      "label": "Kannada: house collapse after landfall (arrives T+195)",
+      "source": "Phone call, transcribed",
+      "received_at": 195,
+      "scenario_event_need": "N-A2",
+      "text": "ಮೀನುಗಾರರ ಕಾಲೋನಿಯಲ್ಲಿ ಒಂದು ಮನೆ ಕುಸಿದಿದೆ, ಇಬ್ಬರು ಒಳಗೆ ಸಿಲುಕಿದ್ದಾರೆ. ಒಂದು ರಕ್ಷಣಾ ತಂಡ ತಕ್ಷಣ ಬೇಕು.",
+      "english": "A house has collapsed in the fishing colony; two people are trapped inside. One rescue team is needed immediately."
+    },
+    {
+      "id": "demo-en-cyclone-shelter",
+      "drill": "cyclone",
+      "label": "English: injuries at the cyclone shelter (arrives T+200)",
+      "source": "Shelter in-charge, SMS",
+      "received_at": 200,
+      "scenario_event_need": "N-B3",
+      "text": "Cyclone shelter: several people hurt by flying debris during landfall, need a medical team urgently.",
+      "english": "Cyclone shelter: several people hurt by flying debris during landfall, need a medical team urgently."
     }
   ]
 }

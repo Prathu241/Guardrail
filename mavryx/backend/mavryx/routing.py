@@ -7,14 +7,16 @@ import math
 from collections.abc import Iterable
 
 from .models import Edge, Scenario, Vehicle
+from .models import passable as class_ok
 
 INF = math.inf
 
 
 def passable(edge: Edge, vclass: str, closed: set[str] | None = None) -> bool:
-    if not edge.open or (closed and edge.id in closed):
+    """`closed` is the authoritative set of closed edges; None means the T+0 state."""
+    if (edge.id in closed) if closed is not None else not edge.open:
         return False
-    return not (edge.max_class == "small" and vclass != "small")
+    return class_ok(edge, vclass)
 
 
 def shortest_path(

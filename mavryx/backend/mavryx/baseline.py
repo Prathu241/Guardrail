@@ -14,6 +14,17 @@ from .models import NEED_SKILL, NEED_SUPPLY, URGENCY_RANK, Allocation, Plan, Tri
 from .planning import PlanningInput, evaluate, service_minutes
 
 
+def clear_of_halts(scn, dep: int, length: int) -> int:
+    """Shift a departure until the whole round trip avoids every no-movement window."""
+    moved = True
+    while moved:
+        moved = False
+        for h in scn.halts:
+            if dep < h.end and dep + length > h.start:
+                dep, moved = h.end, True
+    return dep
+
+
 def plan(pi: PlanningInput) -> Plan:
     t0 = time.perf_counter()
     scn = pi.scenario
@@ -30,11 +41,15 @@ def plan(pi: PlanningInput) -> Plan:
             if remaining <= 0:
                 break
             options = []
+            svc = service_minutes(scn, n.need_type in NEED_SUPPLY, n.need_type in NEED_SKILL)
             for v in scn.vehicles:
                 tt = pi.travel[(v.id, n.zone)][0]
-                if tt is None or free[v.id] + tt > scn.horizon:
+                if tt is None:
                     continue
-                options.append((free[v.id] + tt, v.id, v, tt))
+                arr = clear_of_halts(scn, free[v.id], 2 * tt + svc) + tt
+                if arr > scn.horizon:
+                    continue
+                options.append((arr, v.id, v, tt))
             if n.need_type in NEED_SKILL:
                 skill = NEED_SKILL[n.need_type]
                 pool = [t for t in scn.teams if skill in t.skills and t.id not in used_teams]
@@ -66,8 +81,10 @@ def plan(pi: PlanningInput) -> Plan:
                 dep, team_ids = free[v.id], []
                 cargo, allocs = {sid: qty}, [Allocation(need_id=n.id, quantity=qty)]
             counter += 1
+            ret_len = 2 * tt + service_minutes(scn, bool(cargo), bool(team_ids))
+            dep = clear_of_halts(scn, dep, ret_len)
             arrive = dep + tt
-            ret = arrive + service_minutes(scn, bool(cargo), bool(team_ids)) + tt
+            ret = dep + ret_len
             free[v.id] = ret
             trips.append(Trip(id=f"B-{v.id}-{pi.now}-{counter}", vehicle_id=v.id, zone=n.zone, depart=dep,
                               arrive=arrive, return_at=ret, team_ids=team_ids, cargo=cargo, allocations=allocs,

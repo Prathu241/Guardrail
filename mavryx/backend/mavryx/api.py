@@ -21,10 +21,15 @@ RESULTS = Path(__file__).resolve().parents[2] / "results"
 
 
 class NewDrill(BaseModel):
-    scenario: Literal["base", "variation"] = "base"
+    scenario: Literal["base", "earthquake", "flood", "cyclone", "variation"] = "base"
     family: str | None = None
     seed: int = 0
     preconfirmed: Literal["partial", "all", "none"] = "partial"
+
+
+class PlanReq(BaseModel):
+    reserve_vehicle: str | None = None
+    reserve_until: int | None = Field(default=None, ge=0)
 
 
 class NewReport(BaseModel):
@@ -112,7 +117,9 @@ def create_app(service: Service | None = None) -> FastAPI:
         return {"agnes_configured": bool(s.agnes_api_key), "agnes_model": s.agnes_model,
                 "agnes_host": s.agnes_base_url.split("//")[-1].split("/")[0], "prompt_versions": PROMPT_VERSIONS,
                 "fault_modes": FAULT_MODES, "fault": svc.fault, "demo_reports": demo_reports(),
-                "families": {"dev": DEV_FAMILIES, "heldout": HELDOUT_FAMILIES}, "solver_seconds": s.solver_seconds}
+                "families": {"dev": DEV_FAMILIES + ["dev-flood", "dev-cyclone"],
+                             "heldout": HELDOUT_FAMILIES + ["holdout-flood-surge", "holdout-cyclone-landfall"]},
+                "hazards": ["earthquake", "flood", "cyclone"], "solver_seconds": s.solver_seconds}
 
     @app.get("/api/drills")
     def drills():
@@ -169,8 +176,9 @@ def create_app(service: Service | None = None) -> FastAPI:
         return svc.resolve_conflict(conflict_id, b.action, b.keep_claim_id, b.note)
 
     @app.post("/api/drills/{drill_id}/plans")
-    def plans(drill_id: str):
-        return svc.generate_plans(drill_id)
+    def plans(drill_id: str, b: PlanReq | None = None):
+        b = b or PlanReq()
+        return svc.generate_plans(drill_id, b.reserve_vehicle, b.reserve_until)
 
     @app.post("/api/plans/{plan_id}/edit")
     def edit_plan(plan_id: str, b: EditPlan):

@@ -8,7 +8,10 @@ several teams and several supply loads for needs in that zone. The model enforce
 * teams fit in the vehicle's seats and cargo fits in its capacity (kg);
 * total cargo never exceeds stock left;
 * a trip only goes to a zone reachable on open roads for that vehicle class;
-* arrival = departure + travel time on the shortest open path.
+* arrival = departure + travel time on the shortest open path;
+* no trip overlaps a no-movement window (cyclone landfall halts);
+* optionally (reserve policy), a held vehicle carries only critical needs before a set minute,
+  so it is idle when a surge of critical requests arrives.
 
 It maximises urgency-weighted units delivered by their deadlines (late units count for
 less) and, secondarily, gets critical help there sooner.
@@ -26,8 +29,14 @@ from .planning import PlanningInput, evaluate
 KG_SCALE = 10  # kg are scaled to integers for CP-SAT
 
 
-def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: int = 1) -> Plan:
-    """workers=1 keeps results reproducible (multi-worker search breaks ties differently run to run)."""
+def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: int = 1,
+         reserve: dict[str, int] | None = None) -> Plan:
+    """workers=1 keeps results reproducible (multi-worker search breaks ties differently run to run).
+
+    reserve: {vehicle_id: until_minute}. Before `until`, that vehicle may only depart on trips
+    that serve critical needs alone.
+    """
+    reserve = {vid: until for vid, until in (reserve or {}).items() if until > pi.now}
     t0 = time.perf_counter()
     scn = pi.scenario
     H = scn.horizon
@@ -61,6 +70,19 @@ def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: i
             if k > 0:
                 m.Add(start[v.id, k] >= end[v.id, k - 1])
                 m.AddImplication(used[v.id, k], used[v.id, k - 1])
+            for h in scn.halts:  # the whole trip lies before or after each no-movement window
+                if h.end <= pi.vehicle_free_at[v.id]:
+                    continue
+                before = m.NewBoolVar("")
+                m.Add(end[v.id, k] <= h.start).OnlyEnforceIf([used[v.id, k], before])
+                m.Add(start[v.id, k] >= h.end).OnlyEnforceIf([used[v.id, k], before.Not()])
+
+    noncrit = {}  # reserved vehicle slot carries a non-critical load -> it must leave after `until`
+    for v in V:
+        if v.id in reserve:
+            for k in K:
+                b = noncrit[v.id, k] = m.NewBoolVar("")
+                m.Add(start[v.id, k] >= reserve[v.id]).OnlyEnforceIf(b)
 
     objective = []
     on: dict = {}
@@ -86,6 +108,8 @@ def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: i
                         continue
                     qq = q[n.id, v.id, k] = m.NewIntVar(0, r, "")
                     m.Add(qq <= r * y[v.id, k, n.zone])
+                    if (v.id, k) in noncrit and n.urgency != "critical":
+                        m.Add(qq <= r * noncrit[v.id, k])
                     m.Add(qq <= r * has_cargo[v.id, k])
                     qo = m.NewIntVar(0, r, "")
                     m.Add(qo <= qq)
@@ -108,6 +132,8 @@ def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: i
                         xx = x[t.id, n.id, v.id, k] = m.NewBoolVar("")
                         m.AddImplication(xx, y[v.id, k, n.zone])
                         m.AddImplication(xx, has_teams[v.id, k])
+                        if (v.id, k) in noncrit and n.urgency != "critical":
+                            m.AddImplication(xx, noncrit[v.id, k])
                         m.Add(start[v.id, k] >= t.available_from).OnlyEnforceIf(xx)
                         m.Add(ht >= arrive[v.id, k]).OnlyEnforceIf(xx)
                         xo = m.NewBoolVar("")
@@ -186,12 +212,15 @@ def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: i
                                   return_at=ret, team_ids=team_ids, cargo=cargo, allocations=allocs,
                                   path=pi.travel[(v.id, z)][1]))
     trips.sort(key=lambda t: (t.depart, t.vehicle_id))
-    p = Plan(id=f"P-mavryx-{scn.id}-{pi.now}", scenario_id=scn.id, policy="mavryx", planned_at=pi.now, trips=trips,
+    policy = "mavryx_reserve" if reserve else "mavryx"
+    p = Plan(id=f"P-{policy}-{scn.id}-{pi.now}", scenario_id=scn.id, policy=policy, planned_at=pi.now, trips=trips,
              solver_status=status_name, solve_ms=round((time.perf_counter() - t0) * 1000, 1),
              objective=solver.ObjectiveValue() if status in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         p.notes.append(f"CP-SAT returned {status_name}; no new trips planned")
     elif status == cp_model.FEASIBLE:
         p.notes.append(f"Time limit {max_seconds}s reached; best feasible plan returned (not proven optimal)")
+    for vid, until in reserve.items():
+        p.notes.append(f"{vid} held in reserve for critical requests until T+{until}")
     p.outcomes = evaluate(pi, trips)
     return p

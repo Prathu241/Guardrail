@@ -33,7 +33,8 @@ class PlanningInput:
 
 def build_input(scn: Scenario, now: int = 0, closed: set[str] | None = None, needs: list[Need] | None = None,
                 frozen: list[Trip] | None = None, deployed_teams: set[str] | None = None) -> PlanningInput:
-    closed = set(closed or set()) | {e.id for e in scn.edges if not e.open}
+    # `closed` is the current authoritative state (closures and openings applied); None = state at T+0
+    closed = set(closed) if closed is not None else scn.initially_closed()
     pi = PlanningInput(scenario=scn, now=now, closed=closed, needs=list(needs if needs is not None else scn.needs),
                        frozen=list(frozen or []))
     pi.stock_left = {s.id: s.stock for s in scn.supplies}

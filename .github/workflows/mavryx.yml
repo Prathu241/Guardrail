@@ -32,3 +32,25 @@ jobs:
         with:
           name: mavryx-benchmark
           path: mavryx/results/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (UI + API in one container)
+        run: docker build -t mavryx:ci .
+      - name: Smoke test the running container (no Agnes key: manual-entry fallback path)
+        run: |
+          docker run -d --name mavryx -p 8000:8000 mavryx:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/api/meta | python3 -c "import json,sys; m=json.load(sys.stdin); assert m['agnes_configured'] is False; print(m['hazards'])"
+          curl -fsS http://127.0.0.1:8000/ | grep -qi "<div id=\"root\"" 
+          for s in base flood cyclone; do
+            curl -fsS -X POST -H 'content-type: application/json' -d "{\"scenario\":\"$s\",\"preconfirmed\":\"all\"}" \
+              http://127.0.0.1:8000/api/drills > drill.json
+            id=$(python3 -c "import json; print(json.load(open('drill.json'))['drill']['id'])")
+            curl -fsS -X POST http://127.0.0.1:8000/api/drills/$id/plans | python3 -c \
+              "import json,sys; r=json.load(sys.stdin); assert r['mavryx']['check']['ok'] and r['urgency_first']['check']['ok']; print('$s ok')"
+          done
+      - if: failure()
+        run: docker logs mavryx

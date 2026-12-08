@@ -1,88 +1,2310 @@
 {
-  "_note": "Synthetic multilingual field reports with hand labels, for scoring extraction. Zones refer to the base drill (A Shivaji Nagar, B Govt school shelter, C Hill Colony). Starter set of 36; the target in the proposal is 150+.",
-  "guideline": {
-    "zone_id": "Zone the report clearly names (by name or alias). null if not identifiable.",
-    "need_type": "rescue = people trapped; medical = injured/sick needing a medical team; food; water = drinking water.",
-    "quantity": "Only when the report states an amount in the planning unit (food: kits; water: litres). Otherwise null. Rescue/medical quantities (teams) are never stated by reporters and are null.",
-    "urgency": "critical = trapped people, or injured needing immediate care; high = supply need with an explicit urgency word or same-day deadline; medium = supply need with no urgency stated; low = explicitly not urgent.",
-    "people_affected": "Number of people stated in the sentence that supports the claim; null if not stated (families are not people)."
+ "_note": "Synthetic multilingual field reports with hand labels, for scoring extraction. Zones refer to the base drill (A Shivaji Nagar, B Govt school shelter, C Hill Colony). L01-L36 are the starter set written while building; L37-L154 were added afterwards and never used to tune prompts or rules.",
+ "guideline": {
+  "zone_id": "Zone the report clearly names (by name or alias). null if not identifiable.",
+  "need_type": "rescue = people trapped; medical = injured/sick needing a medical team; food; water = drinking water.",
+  "quantity": "Only when the report states an amount in the planning unit (food: kits; water: litres). Otherwise null. Rescue/medical quantities (teams) are never stated by reporters and are null.",
+  "urgency": "critical = trapped people, or injured needing immediate care; high = supply need with an explicit urgency word or same-day deadline; medium = supply need with no urgency stated; low = explicitly not urgent.",
+  "people_affected": "Number of people stated in the sentence that supports the claim; null if not stated (families are not people)."
+ },
+ "reports": [
+  {
+   "id": "L01",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮೂರು ಅಂತಸ್ತಿನ ಕಟ್ಟಡ ಕುಸಿದಿದೆ. ಸುಮಾರು 12 ಜನ ಅವಶೇಷಗಳಡಿ ಸಿಲುಕಿದ್ದಾರೆ. ಹಲವರು ಗಾಯಗೊಂಡಿದ್ದಾರೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರ ತಂಡ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 12
+    },
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
   },
-  "reports": [
-    {"id": "L01", "lang": "kn", "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮೂರು ಅಂತಸ್ತಿನ ಕಟ್ಟಡ ಕುಸಿದಿದೆ. ಸುಮಾರು 12 ಜನ ಅವಶೇಷಗಳಡಿ ಸಿಲುಕಿದ್ದಾರೆ. ಹಲವರು ಗಾಯಗೊಂಡಿದ್ದಾರೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರ ತಂಡ ಬೇಕು.",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 12},
-              {"zone_id": "A", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": null}]},
-    {"id": "L02", "lang": "hi", "text": "शिवाजी नगर में इमारत गिरी है, मलबे में 5 लोग फंसे हैं। हालत गंभीर है, तुरंत बचाव दल भेजें।",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 5}]},
-    {"id": "L03", "lang": "hi-Latn", "text": "School shelter (Zone B) se: ek bachche ko sar par chot lagi hai, khoon beh raha hai. Turant doctor ki team chahiye.",
-     "gold": [{"zone_id": "B", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": null}]},
-    {"id": "L04", "lang": "en", "text": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane.",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": null, "urgency": "medium", "people_affected": null}]},
-    {"id": "L05", "lang": "en", "text": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here.",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": 100, "urgency": "high", "people_affected": 300}]},
-    {"id": "L06", "lang": "en", "text": "Urgent: 500 litres of drinking water needed at Hill Colony. Only small vehicles can reach.",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": 500, "urgency": "high", "people_affected": null}]},
-    {"id": "L07", "lang": "hi", "text": "स्कूल शेल्टर में 80 किट खाना चाहिए, लोग कल रात से भूखे हैं।",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": 80, "urgency": "medium", "people_affected": null}]},
-    {"id": "L08", "lang": "kn", "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಕುಡಿಯುವ ನೀರು ಇಲ್ಲ. ತಕ್ಷಣ 300 ಲೀಟರ್ ನೀರು ಕಳುಹಿಸಿ.",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": 300, "urgency": "high", "people_affected": null}]},
-    {"id": "L09", "lang": "en", "text": "Two people trapped in a collapsed shop on Shivaji Nagar main road. Rescue needed now.",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 2}]},
-    {"id": "L10", "lang": "hi-Latn", "text": "Shivaji Nagar mein 3 log ghayal hain, doctor bhejo jaldi.",
-     "gold": [{"zone_id": "A", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": 3}]},
-    {"id": "L11", "lang": "en", "text": "School shelter has enough food for today. Please send 200 litres of water tomorrow, not urgent.",
-     "gold": [{"zone_id": "B", "need_type": "water", "quantity": 200, "urgency": "low", "people_affected": null}]},
-    {"id": "L12", "lang": "kn", "text": "ಶಾಲೆ ಆಶ್ರಯ ಕೇಂದ್ರದಲ್ಲಿ 150 ಜನರಿಗೆ ಆಹಾರ ಬೇಕು.",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": null, "urgency": "medium", "people_affected": 150}]},
-    {"id": "L13", "lang": "hi", "text": "पहाड़ी कॉलोनी में पीने का पानी खत्म हो गया है, 400 लीटर पानी तुरंत चाहिए।",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": 400, "urgency": "high", "people_affected": null}]},
-    {"id": "L14", "lang": "en", "text": "Collapsed wall at Hill Colony, one elderly man trapped, neighbours trying to dig him out.",
-     "gold": [{"zone_id": "C", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 1}]},
-    {"id": "L15", "lang": "en", "text": "Shivaji Nagar: 60 food kits and 250 litres of water needed today for families sleeping outside.",
-     "gold": [{"zone_id": "A", "need_type": "food", "quantity": 60, "urgency": "high", "people_affected": null},
-              {"zone_id": "A", "need_type": "water", "quantity": 250, "urgency": "high", "people_affected": null}]},
-    {"id": "L16", "lang": "hi-Latn", "text": "Zone C mein paani ki tanki toot gayi hai. 600 litre paani chahiye.",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": 600, "urgency": "medium", "people_affected": null}]},
-    {"id": "L17", "lang": "kn", "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಇಬ್ಬರು ಮಕ್ಕಳು ಗಾಯಗೊಂಡಿದ್ದಾರೆ. ವೈದ್ಯರು ಬೇಕು.",
-     "gold": [{"zone_id": "A", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": 2}]},
-    {"id": "L18", "lang": "en", "text": "We heard voices under the rubble near the Govt school. Maybe 4 people. Please hurry.",
-     "gold": [{"zone_id": "B", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 4}]},
-    {"id": "L19", "lang": "hi", "text": "शिवाजी नगर राहत शिविर के लिए 120 राशन किट भेजिए।",
-     "gold": [{"zone_id": "A", "need_type": "food", "quantity": 120, "urgency": "medium", "people_affected": null}]},
-    {"id": "L20", "lang": "en", "text": "The shelter at the government school is running out of water. Around 300 people. Need water urgently.",
-     "gold": [{"zone_id": "B", "need_type": "water", "quantity": null, "urgency": "high", "people_affected": 300}]},
-    {"id": "L21", "lang": "kn", "text": "ಬೆಟ್ಟ ಕಾಲೋನಿ ರಸ್ತೆ ಮುಚ್ಚಿದೆ. ಅಲ್ಲಿ 6 ಜನ ಗಾಯಾಳುಗಳು ಇದ್ದಾರೆ, ತುರ್ತು ಚಿಕಿತ್ಸೆ ಬೇಕು.",
-     "gold": [{"zone_id": "C", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": 6}]},
-    {"id": "L22", "lang": "hi-Latn", "text": "Shelter mein 50 khane ke kits aur 100 litre paani bhejiye, shaam tak.",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": 50, "urgency": "high", "people_affected": null},
-              {"zone_id": "B", "need_type": "water", "quantity": 100, "urgency": "high", "people_affected": null}]},
-    {"id": "L23", "lang": "en", "text": "Situation in Hill Colony is calm now. No new requests.",
-     "gold": []},
-    {"id": "L24", "lang": "en", "text": "Correction to earlier message: at Shivaji Nagar it is 8 people trapped, not 12.",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 8}]},
-    {"id": "L25", "lang": "hi", "text": "स्कूल में बच्चों के लिए खाना चाहिए।",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": null, "urgency": "medium", "people_affected": null}]},
-    {"id": "L26", "lang": "kn", "text": "ಶಿವಾಜಿ ನಗರದ ಜನರಿಗೆ 200 ಲೀಟರ್ ಕುಡಿಯುವ ನೀರು ಬೇಕು.",
-     "gold": [{"zone_id": "A", "need_type": "water", "quantity": 200, "urgency": "medium", "people_affected": null}]},
-    {"id": "L27", "lang": "en", "text": "A pregnant woman at Hill Colony needs a doctor immediately, road is blocked for big trucks.",
-     "gold": [{"zone_id": "C", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": 1}]},
-    {"id": "L28", "lang": "hi-Latn", "text": "Hill colony mein 30 parivaar hain, khana khatam. Kal tak 40 kits chahiye.",
-     "gold": [{"zone_id": "C", "need_type": "food", "quantity": 40, "urgency": "medium", "people_affected": null}]},
-    {"id": "L29", "lang": "en", "text": "Need 2 rescue teams at Shivaji Nagar, a residential block came down with people inside.",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": null}]},
-    {"id": "L30", "lang": "hi", "text": "सरकारी स्कूल शेल्टर में 10 घायल लोग हैं, डॉक्टरों की टीम भेजिए।",
-     "gold": [{"zone_id": "B", "need_type": "medical", "quantity": null, "urgency": "critical", "people_affected": 10}]},
-    {"id": "L31", "lang": "kn", "text": "ಶಾಲೆ ಆಶ್ರಯದಲ್ಲಿ 90 ಆಹಾರ ಕಿಟ್‌ಗಳು ಬೇಕು, ಇಂದು ಸಂಜೆಯೊಳಗೆ.",
-     "gold": [{"zone_id": "B", "need_type": "food", "quantity": 90, "urgency": "high", "people_affected": null}]},
-    {"id": "L32", "lang": "en", "text": "Bridge near the old market cracked after the aftershock. Trucks should avoid it.",
-     "gold": []},
-    {"id": "L33", "lang": "en", "text": "Hill Colony: 700 litres water and 30 food kits, urgent, elderly residents.",
-     "gold": [{"zone_id": "C", "need_type": "water", "quantity": 700, "urgency": "high", "people_affected": null},
-              {"zone_id": "C", "need_type": "food", "quantity": 30, "urgency": "high", "people_affected": null}]},
-    {"id": "L34", "lang": "hi-Latn", "text": "Shivaji Nagar ke mandir ke paas malbe mein 2 log dab gaye hain, jaldi aao.",
-     "gold": [{"zone_id": "A", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 2}]},
-    {"id": "L35", "lang": "en", "text": "Someone said there is a fire somewhere in the east. Not confirmed.",
-     "gold": []},
-    {"id": "L36", "lang": "kn", "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಕುಸಿದ ಮನೆಯಡಿ 3 ಜನ ಸಿಲುಕಿದ್ದಾರೆ. ತುರ್ತು ರಕ್ಷಣೆ ಬೇಕು.",
-     "gold": [{"zone_id": "C", "need_type": "rescue", "quantity": null, "urgency": "critical", "people_affected": 3}]}
-  ]
+  {
+   "id": "L02",
+   "split": "starter",
+   "lang": "hi",
+   "text": "शिवाजी नगर में इमारत गिरी है, मलबे में 5 लोग फंसे हैं। हालत गंभीर है, तुरंत बचाव दल भेजें।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 5
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "School shelter (Zone B) se: ek bachche ko sar par chot lagi hai, khoon beh raha hai. Turant doctor ki team chahiye.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "split": "starter",
+   "lang": "en",
+   "text": "Hill Colony residents say 40 families have no drinking water since last night. Tanker cannot climb the lane.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "split": "starter",
+   "lang": "en",
+   "text": "Govt school shelter needs 100 food kits by this afternoon, about 300 people staying here.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 100,
+     "urgency": "high",
+     "people_affected": 300
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "split": "starter",
+   "lang": "en",
+   "text": "Urgent: 500 litres of drinking water needed at Hill Colony. Only small vehicles can reach.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 500,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "split": "starter",
+   "lang": "hi",
+   "text": "स्कूल शेल्टर में 80 किट खाना चाहिए, लोग कल रात से भूखे हैं।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 80,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಕುಡಿಯುವ ನೀರು ಇಲ್ಲ. ತಕ್ಷಣ 300 ಲೀಟರ್ ನೀರು ಕಳುಹಿಸಿ.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "split": "starter",
+   "lang": "en",
+   "text": "Two people trapped in a collapsed shop on Shivaji Nagar main road. Rescue needed now.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L10",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein 3 log ghayal hain, doctor bhejo jaldi.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L11",
+   "split": "starter",
+   "lang": "en",
+   "text": "School shelter has enough food for today. Please send 200 litres of water tomorrow, not urgent.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯ ಕೇಂದ್ರದಲ್ಲಿ 150 ಜನರಿಗೆ ಆಹಾರ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": 150
+    }
+   ]
+  },
+  {
+   "id": "L13",
+   "split": "starter",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में पीने का पानी खत्म हो गया है, 400 लीटर पानी तुरंत चाहिए।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 400,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "split": "starter",
+   "lang": "en",
+   "text": "Collapsed wall at Hill Colony, one elderly man trapped, neighbours trying to dig him out.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L15",
+   "split": "starter",
+   "lang": "en",
+   "text": "Shivaji Nagar: 60 food kits and 250 litres of water needed today for families sleeping outside.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 60,
+     "urgency": "high",
+     "people_affected": null
+    },
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 250,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L16",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "Zone C mein paani ki tanki toot gayi hai. 600 litre paani chahiye.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 600,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L17",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಇಬ್ಬರು ಮಕ್ಕಳು ಗಾಯಗೊಂಡಿದ್ದಾರೆ. ವೈದ್ಯರು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L18",
+   "split": "starter",
+   "lang": "en",
+   "text": "We heard voices under the rubble near the Govt school. Maybe 4 people. Please hurry.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    }
+   ]
+  },
+  {
+   "id": "L19",
+   "split": "starter",
+   "lang": "hi",
+   "text": "शिवाजी नगर राहत शिविर के लिए 120 राशन किट भेजिए।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 120,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L20",
+   "split": "starter",
+   "lang": "en",
+   "text": "The shelter at the government school is running out of water. Around 300 people. Need water urgently.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "high",
+     "people_affected": 300
+    }
+   ]
+  },
+  {
+   "id": "L21",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿ ರಸ್ತೆ ಮುಚ್ಚಿದೆ. ಅಲ್ಲಿ 6 ಜನ ಗಾಯಾಳುಗಳು ಇದ್ದಾರೆ, ತುರ್ತು ಚಿಕಿತ್ಸೆ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 6
+    }
+   ]
+  },
+  {
+   "id": "L22",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "Shelter mein 50 khane ke kits aur 100 litre paani bhejiye, shaam tak.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 50,
+     "urgency": "high",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 100,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L23",
+   "split": "starter",
+   "lang": "en",
+   "text": "Situation in Hill Colony is calm now. No new requests.",
+   "gold": []
+  },
+  {
+   "id": "L24",
+   "split": "starter",
+   "lang": "en",
+   "text": "Correction to earlier message: at Shivaji Nagar it is 8 people trapped, not 12.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 8
+    }
+   ]
+  },
+  {
+   "id": "L25",
+   "split": "starter",
+   "lang": "hi",
+   "text": "स्कूल में बच्चों के लिए खाना चाहिए।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L26",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದ ಜನರಿಗೆ 200 ಲೀಟರ್ ಕುಡಿಯುವ ನೀರು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L27",
+   "split": "starter",
+   "lang": "en",
+   "text": "A pregnant woman at Hill Colony needs a doctor immediately, road is blocked for big trucks.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L28",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "Hill colony mein 30 parivaar hain, khana khatam. Kal tak 40 kits chahiye.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": 40,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L29",
+   "split": "starter",
+   "lang": "en",
+   "text": "Need 2 rescue teams at Shivaji Nagar, a residential block came down with people inside.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L30",
+   "split": "starter",
+   "lang": "hi",
+   "text": "सरकारी स्कूल शेल्टर में 10 घायल लोग हैं, डॉक्टरों की टीम भेजिए।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 10
+    }
+   ]
+  },
+  {
+   "id": "L31",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯದಲ್ಲಿ 90 ಆಹಾರ ಕಿಟ್‌ಗಳು ಬೇಕು, ಇಂದು ಸಂಜೆಯೊಳಗೆ.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 90,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L32",
+   "split": "starter",
+   "lang": "en",
+   "text": "Bridge near the old market cracked after the aftershock. Trucks should avoid it.",
+   "gold": []
+  },
+  {
+   "id": "L33",
+   "split": "starter",
+   "lang": "en",
+   "text": "Hill Colony: 700 litres water and 30 food kits, urgent, elderly residents.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 700,
+     "urgency": "high",
+     "people_affected": null
+    },
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": 30,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L34",
+   "split": "starter",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar ke mandir ke paas malbe mein 2 log dab gaye hain, jaldi aao.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L35",
+   "split": "starter",
+   "lang": "en",
+   "text": "Someone said there is a fire somewhere in the east. Not confirmed.",
+   "gold": []
+  },
+  {
+   "id": "L36",
+   "split": "starter",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಕುಸಿದ ಮನೆಯಡಿ 3 ಜನ ಸಿಲುಕಿದ್ದಾರೆ. ತುರ್ತು ರಕ್ಷಣೆ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L37",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮನೆ ಗೋಡೆ ಕುಸಿದು 3 ಜನ ಒಳಗೆ ಸಿಲುಕಿದ್ದಾರೆ. ತಕ್ಷಣ ರಕ್ಷಣಾ ತಂಡ ಕಳುಹಿಸಿ.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L38",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯ ಕೇಂದ್ರದಲ್ಲಿ 200 ಜನ ಇದ್ದಾರೆ. ಇಂದು ಸಂಜೆಯೊಳಗೆ 80 ಆಹಾರ ಕಿಟ್‌ಗಳು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 80,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L39",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಗೆ 300 ಲೀಟರ್ ಕುಡಿಯುವ ನೀರು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L40",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಇಬ್ಬರಿಗೆ ತಲೆಗೆ ಗಾಯವಾಗಿದೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L41",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಕಲ್ಲು ಬಿದ್ದು ಒಂದು ಮನೆ ಕುಸಿದಿದೆ, 2 ಮಕ್ಕಳು ಒಳಗೆ ಸಿಲುಕಿದ್ದಾರೆ.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L42",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆಯಲ್ಲಿ ನೀರಿನ ಟ್ಯಾಂಕ್ ಖಾಲಿಯಾಗಿದೆ. ತಕ್ಷಣ 400 ಲೀಟರ್ ನೀರು ಕಳುಹಿಸಿ.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 400,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L43",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದ ರಕ್ಷಣಾ ಕಾರ್ಯ ಮುಗಿದಿದೆ. ಎಲ್ಲರನ್ನೂ ಹೊರತೆಗೆಯಲಾಗಿದೆ.",
+   "gold": []
+  },
+  {
+   "id": "L44",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯ 25 ಕುಟುಂಬಗಳಿಗೆ ಆಹಾರ ಬೇಕು, ಆದರೆ ತುರ್ತು ಇಲ್ಲ, ನಾಳೆ ಕಳುಹಿಸಿದರೂ ಸಾಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L45",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಆಶ್ರಯ ಕೇಂದ್ರದಲ್ಲಿ ಒಬ್ಬ ಗರ್ಭಿಣಿಗೆ ತೀವ್ರ ನೋವು, ತಕ್ಷಣ ವೈದ್ಯಕೀಯ ತಂಡ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L46",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ 150 ಲೀಟರ್ ನೀರು ಮತ್ತು 30 ಆಹಾರ ಕಿಟ್‌ಗಳು ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 150,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 30,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L47",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಅವಶೇಷಗಳಡಿಯಿಂದ ಕೂಗು ಕೇಳುತ್ತಿದೆ, ಸುಮಾರು 4 ಜನ ಇರಬಹುದು. ಸ್ಥಳ: ಶಿವಾಜಿ ನಗರ ಮಾರುಕಟ್ಟೆ ಹತ್ತಿರ.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    }
+   ]
+  },
+  {
+   "id": "L48",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ನಮ್ಮ ಊರಿಗೆ ನೀರು ಬೇಕು, ಬೇಗ ಕಳುಹಿಸಿ.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L49",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ವೃದ್ಧರಿಗೆ ಜ್ವರ, ನಾಳೆ ವೈದ್ಯರು ಬಂದು ನೋಡಿದರೆ ಸಾಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L50",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯದಲ್ಲಿ ಆಹಾರ ಮುಗಿದಿದೆ, 120 ಕಿಟ್‌ಗಳು ಇಂದೇ ಬೇಕು. ಸುಮಾರು 350 ಜನ ಇಲ್ಲಿ ಇದ್ದಾರೆ.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 120,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L51",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಹಳೆಯ ಕಟ್ಟಡ ಬಿರುಕು ಬಿಟ್ಟಿದೆ, ಯಾರೂ ಸಿಲುಕಿಲ್ಲ.",
+   "gold": []
+  },
+  {
+   "id": "L52",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಗೆ ಹೋಗುವ ರಸ್ತೆ ಕಿರಿದಾಗಿದೆ, ಟ್ಯಾಂಕರ್ ಹತ್ತುವುದಿಲ್ಲ. ಅಲ್ಲಿ 600 ಲೀಟರ್ ನೀರು ತುರ್ತಾಗಿ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 600,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L53",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆಯ ಹತ್ತಿರ ಗೋಡೆ ಬಿದ್ದು 7 ಜನ ಗಾಯಗೊಂಡಿದ್ದಾರೆ, ತಕ್ಷಣ ಚಿಕಿತ್ಸೆ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 7
+    }
+   ]
+  },
+  {
+   "id": "L54",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ 40 ಕುಟುಂಬಗಳಿಗೆ ಕುಡಿಯುವ ನೀರಿಲ್ಲ.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L55",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಭೂಕುಸಿತ, 1 ವ್ಯಕ್ತಿ ಮಣ್ಣಿನಡಿ ಸಿಲುಕಿದ್ದಾರೆ, ಉಸಿರಾಡುತ್ತಿದ್ದಾರೆ.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L56",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಆಶ್ರಯ ಕೇಂದ್ರಕ್ಕೆ ಈಗ ಆಹಾರ ಬೇಡ, ನಿನ್ನೆ ಬಂದ ಕಿಟ್‌ಗಳು ಸಾಕು.",
+   "gold": []
+  },
+  {
+   "id": "L57",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ ಮಗುವಿನ ಕಾಲು ಮುರಿದಿದೆ, ತುರ್ತಾಗಿ ವೈದ್ಯರ ತಂಡ ಕಳುಹಿಸಿ.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L58",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯಕ್ಕೆ 60 ಆಹಾರ ಕಿಟ್‌ಗಳು ಮತ್ತು 250 ಲೀಟರ್ ನೀರು ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಒಳಗೆ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 60,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 250,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L59",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ ಎರಡು ಮನೆ ಕುಸಿದಿವೆ. 5 ಜನ ಸಿಲುಕಿದ್ದಾರೆ, 3 ಜನರಿಗೆ ಗಂಭೀರ ಗಾಯ.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 5
+    },
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L60",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರ ಮತ್ತು ಶಾಲೆ ಎರಡೂ ಕಡೆ ನೀರು ಬೇಕು: ಶಿವಾಜಿ ನಗರಕ್ಕೆ 200 ಲೀಟರ್, ಶಾಲೆಗೆ 300 ಲೀಟರ್.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L61",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಇಲ್ಲಿ ಸುಮಾರು 10 ಜನ ಅವಶೇಷಗಳಡಿ ಇದ್ದಾರೆ, ಬೇಗ ಬನ್ನಿ.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 10
+    }
+   ]
+  },
+  {
+   "id": "L62",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಗೆ ನಿನ್ನೆ ನೀರು ತಲುಪಿದೆ. ಈಗ ಯಾವುದೇ ಅಗತ್ಯ ಇಲ್ಲ.",
+   "gold": []
+  },
+  {
+   "id": "L63",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆಯಲ್ಲಿ 15 ಮಕ್ಕಳಿಗೆ ವಾಂತಿ ಮತ್ತು ಭೇದಿ, ವೈದ್ಯಕೀಯ ತಂಡ ತಕ್ಷಣ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 15
+    }
+   ]
+  },
+  {
+   "id": "L64",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಿವಾಜಿ ನಗರದಲ್ಲಿ 90 ಆಹಾರ ಕಿಟ್‌ಗಳು ತುರ್ತಾಗಿ ಬೇಕು.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 90,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L65",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಬೆಟ್ಟ ಕಾಲೋನಿಯಲ್ಲಿ 12 ಜನ ಗಾಯಾಳುಗಳು ಇದ್ದಾರೆ ಎಂದು ವದಂತಿ, ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 12
+    }
+   ]
+  },
+  {
+   "id": "L66",
+   "split": "heldout",
+   "lang": "kn",
+   "text": "ಶಾಲೆ ಆಶ್ರಯಕ್ಕೆ 500 ಲೀಟರ್ ನೀರು ಬೇಕು, ತುರ್ತಿಲ್ಲ, ವಾರಾಂತ್ಯದೊಳಗೆ ಸಾಕು.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 500,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L67",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में दुकान की छत गिरी, 2 लोग नीचे दबे हैं। तुरंत बचाव दल भेजें।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L68",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल शेल्टर में 100 खाने के किट चाहिए, आज रात तक।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 100,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L69",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में 350 लीटर पीने का पानी चाहिए।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 350,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L70",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में 6 लोग घायल हैं, खून बह रहा है, डॉक्टर तुरंत चाहिए।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 6
+    }
+   ]
+  },
+  {
+   "id": "L71",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में भूस्खलन से एक घर दब गया, अंदर 3 लोग फंसे हैं।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L72",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल में पानी खत्म हो गया है, जल्दी से 200 लीटर पानी भेजिए।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L73",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में अब कोई फंसा नहीं है, सबको निकाल लिया गया है।",
+   "gold": []
+  },
+  {
+   "id": "L74",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी के 30 परिवारों को राशन चाहिए, कोई जल्दी नहीं, कल तक चलेगा।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L75",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शेल्टर में एक बुज़ुर्ग को दिल का दौरा पड़ा है, तुरंत मेडिकल टीम भेजें।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L76",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में 250 लीटर पानी और 40 खाने के किट चाहिए।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 250,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 40,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L77",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "मलबे से आवाज़ें आ रही हैं, लगभग 8 लोग हो सकते हैं, जगह शिवाजी नगर बस स्टैंड के पास।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 8
+    }
+   ]
+  },
+  {
+   "id": "L78",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "हमें पानी चाहिए, बहुत ज़रूरी है।",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L79",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में कुछ लोगों को बुखार है, कल डॉक्टर आ जाएँ तो ठीक है।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L80",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "सरकारी स्कूल शेल्टर में 400 लोग हैं, खाना खत्म, 150 किट आज ही चाहिए।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 150,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L81",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर की पुरानी इमारत में दरारें हैं पर कोई घायल नहीं।",
+   "gold": []
+  },
+  {
+   "id": "L82",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी का रास्ता संकरा है, टैंकर नहीं जा सकता। वहाँ 500 लीटर पानी तुरंत चाहिए।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 500,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L83",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल के पास दीवार गिरने से 4 लोग घायल, तुरंत इलाज चाहिए।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    }
+   ]
+  },
+  {
+   "id": "L84",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में 50 परिवारों के पास पीने का पानी नहीं है।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L85",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में मिट्टी के नीचे एक आदमी दबा है, ज़िंदा है।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L86",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शेल्टर को अभी खाना नहीं चाहिए, कल के किट काफ़ी हैं।",
+   "gold": []
+  },
+  {
+   "id": "L87",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में एक बच्चे का हाथ टूट गया है, डॉक्टर की टीम जल्दी भेजें।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L88",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल शेल्टर के लिए 70 खाने के किट और 300 लीटर पानी, कल सुबह तक।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 70,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L89",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में दो मकान गिरे, 6 लोग फंसे हैं और 2 गंभीर रूप से घायल हैं।",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 6
+    },
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L90",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर को 100 लीटर और पहाड़ी कॉलोनी को 400 लीटर पानी चाहिए।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 100,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 400,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L91",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "यहाँ करीब 9 लोग मलबे में फंसे हैं, जल्दी आइए।",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 9
+    }
+   ]
+  },
+  {
+   "id": "L92",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "पहाड़ी कॉलोनी में कल पानी पहुँच गया था, अब कोई ज़रूरत नहीं।",
+   "gold": []
+  },
+  {
+   "id": "L93",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल में 20 बच्चों को उल्टी-दस्त हो रहे हैं, मेडिकल टीम तुरंत भेजें।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 20
+    }
+   ]
+  },
+  {
+   "id": "L94",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "शिवाजी नगर में 60 खाने के किट तुरंत चाहिए।",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 60,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L95",
+   "split": "heldout",
+   "lang": "hi",
+   "text": "स्कूल शेल्टर को 600 लीटर पानी चाहिए, जल्दी नहीं, इस हफ़्ते तक।",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 600,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L96",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein ghar gira hai, 4 log andar fanse hain, rescue team turant bhejo.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    }
+   ]
+  },
+  {
+   "id": "L97",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "School shelter ko 90 food kits chahiye aaj shaam tak.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 90,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L98",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein 250 litre peene ka paani chahiye.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 250,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L99",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein 3 log bahut ghayal hain, doctor team abhi chahiye.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L100",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein landslide, ek parivaar ke 5 log mitti ke neeche fanse hain.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 5
+    }
+   ]
+  },
+  {
+   "id": "L101",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shelter mein paani khatam, jaldi 300 litre bhejo.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L102",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein rescue complete ho gaya, koi nahi fansa ab.",
+   "gold": []
+  },
+  {
+   "id": "L103",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony ke 20 families ko ration chahiye, koi jaldi nahi, kal bhi chalega.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L104",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Govt school shelter mein ek aurat ko delivery pain, turant medical team bhejiye.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L105",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar ko 200 litre paani aur 50 food kits chahiye.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 50,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L106",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Malbe se awaaz aa rahi hai, shayad 6 log hain, Shivaji Nagar temple ke paas.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 6
+    }
+   ]
+  },
+  {
+   "id": "L107",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Humein khana chahiye, bahut zaroori hai.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L108",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein kuch logon ko halka bukhar hai, kal doctor aa jaaye to theek.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L109",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "School shelter mein 300 log hain, 110 food kits aaj hi chahiye.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 110,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L110",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar ki building mein crack hai, par koi injured nahi.",
+   "gold": []
+  },
+  {
+   "id": "L111",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony ka rasta chhota hai, tanker nahi jaayega. Wahan 450 litre paani urgent chahiye.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 450,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L112",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "School ke paas wall giri, 5 log injured, turant treatment chahiye.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 5
+    }
+   ]
+  },
+  {
+   "id": "L113",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein 35 families ke paas peene ka paani nahi hai.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L114",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein ek aadmi mitti mein daba hai, saans le raha hai.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L115",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shelter ko abhi food nahi chahiye, kal wale kits kaafi hain.",
+   "gold": []
+  },
+  {
+   "id": "L116",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar mein ek bachche ka pair toot gaya, doctor team jaldi bhejo.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L117",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "School shelter ke liye 80 food kits aur 200 litre paani, kal subah tak.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 80,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 200,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L118",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein do ghar gire, 4 log fanse hain aur 2 serious injured hain.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    },
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L119",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shivaji Nagar ko 150 litre aur Hill Colony ko 350 litre paani chahiye.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 150,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 350,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L120",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Yahan lagbhag 7 log malbe mein fanse hain, jaldi aao.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 7
+    }
+   ]
+  },
+  {
+   "id": "L121",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Hill Colony mein kal paani pahunch gaya, ab koi zaroorat nahi.",
+   "gold": []
+  },
+  {
+   "id": "L122",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "School mein 12 bachchon ko ulti-dast, medical team turant chahiye.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 12
+    }
+   ]
+  },
+  {
+   "id": "L123",
+   "split": "heldout",
+   "lang": "hi-Latn",
+   "text": "Shelter ko 400 litre paani chahiye, urgent nahi, weekend tak chalega.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 400,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L124",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Roof collapse at a shop in Shivaji Nagar, 2 people trapped. Send a rescue crew now.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L125",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Govt school shelter needs 70 food kits before tonight.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 70,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L126",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Hill Colony requires 450 litres of drinking water.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 450,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L127",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Five people badly injured near Shivaji Nagar market, bleeding, need a medical team immediately.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 5
+    }
+   ]
+  },
+  {
+   "id": "L128",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Landslide in Hill Colony buried a house; 2 residents are trapped inside.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 2
+    }
+   ]
+  },
+  {
+   "id": "L129",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Shelter water tank is empty. Please send 350 litres as soon as possible.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 350,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L130",
+   "split": "heldout",
+   "lang": "en",
+   "text": "All trapped residents in Shivaji Nagar have been rescued. No further rescue needed.",
+   "gold": []
+  },
+  {
+   "id": "L131",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Hill Colony: 15 families need rations, not urgent, tomorrow is fine.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L132",
+   "split": "heldout",
+   "lang": "en",
+   "text": "At the school shelter an elderly man collapsed with chest pain. Need medics right away.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L133",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Shivaji Nagar needs 300 litres of water and 60 food kits.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 60,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L134",
+   "split": "heldout",
+   "lang": "en",
+   "text": "We can hear voices under the rubble behind the Shivaji Nagar bus stand, maybe 3 people.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    }
+   ]
+  },
+  {
+   "id": "L135",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Please send water, it is very urgent.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L136",
+   "split": "heldout",
+   "lang": "en",
+   "text": "A few residents in Hill Colony have mild fever; a doctor visit tomorrow would be enough.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L137",
+   "split": "heldout",
+   "lang": "en",
+   "text": "School shelter now hosts 420 people and has run out of food; 140 kits needed today.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 140,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L138",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Cracks reported in an old building in Shivaji Nagar; nobody hurt, building evacuated.",
+   "gold": []
+  },
+  {
+   "id": "L139",
+   "split": "heldout",
+   "lang": "en",
+   "text": "The lane to Hill Colony is too narrow for the tanker. They urgently need 550 litres of water.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": 550,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L140",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Wall collapse next to the school: 6 people injured and need treatment immediately.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 6
+    }
+   ]
+  },
+  {
+   "id": "L141",
+   "split": "heldout",
+   "lang": "en",
+   "text": "About 60 families in Shivaji Nagar have no drinking water.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L142",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Hill Colony: one man pinned under debris from the slide, still conscious.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 1
+    }
+   ]
+  },
+  {
+   "id": "L143",
+   "split": "heldout",
+   "lang": "en",
+   "text": "The shelter does not need more food right now; yesterday's delivery is enough.",
+   "gold": []
+  },
+  {
+   "id": "L144",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Child with a broken leg in Shivaji Nagar, please send the doctors quickly.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L145",
+   "split": "heldout",
+   "lang": "en",
+   "text": "For the school shelter: 50 food kits and 400 litres of water by tomorrow morning.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "food",
+     "quantity": 50,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 400,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L146",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Two houses down in Hill Colony. 3 people trapped, and 4 with serious injuries.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 3
+    },
+    {
+     "zone_id": "C",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 4
+    }
+   ]
+  },
+  {
+   "id": "L147",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Water request: 250 litres for Shivaji Nagar and 150 litres for the school shelter.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "water",
+     "quantity": 250,
+     "urgency": "medium",
+     "people_affected": null
+    },
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 150,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L148",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Around 11 people trapped in a collapsed apartment block, come fast.",
+   "gold": [
+    {
+     "zone_id": null,
+     "need_type": "rescue",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 11
+    }
+   ]
+  },
+  {
+   "id": "L149",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Water reached Hill Colony yesterday; they report no current needs.",
+   "gold": []
+  },
+  {
+   "id": "L150",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Shelter reports 18 children with vomiting and diarrhoea; send a medical team immediately.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "medical",
+     "quantity": null,
+     "urgency": "critical",
+     "people_affected": 18
+    }
+   ]
+  },
+  {
+   "id": "L151",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Shivaji Nagar urgently needs 100 food kits.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": 100,
+     "urgency": "high",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L152",
+   "split": "heldout",
+   "lang": "en",
+   "text": "School shelter could use 300 litres more water by the weekend, not urgent.",
+   "gold": [
+    {
+     "zone_id": "B",
+     "need_type": "water",
+     "quantity": 300,
+     "urgency": "low",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L153",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Hill Colony needs 20 jerrycans of water.",
+   "gold": [
+    {
+     "zone_id": "C",
+     "need_type": "water",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  },
+  {
+   "id": "L154",
+   "split": "heldout",
+   "lang": "en",
+   "text": "Shivaji Nagar food stall owners asking for 200 packets of biscuits.",
+   "gold": [
+    {
+     "zone_id": "A",
+     "need_type": "food",
+     "quantity": null,
+     "urgency": "medium",
+     "people_affected": null
+    }
+   ]
+  }
+ ]
 }

@@ -16,14 +16,16 @@ from .models import NEED_SKILL, NEED_SUPPLY, CheckResult, Plan, Scenario, Violat
 
 def check(scn: Scenario, plan: Plan, needs=None, closed: set[str] | None = None,
           deployed_teams: set[str] | None = None) -> CheckResult:
-    closed = set(closed or set()) | {e.id for e in scn.edges if not e.open}
+    closed = set(closed) if closed is not None else scn.initially_closed()
     needs = {n.id: n for n in (needs if needs is not None else scn.needs)}
     vehicles = {v.id: v for v in scn.vehicles}
     teams = {t.id: t for t in scn.teams}
     zones = {p.id for p in scn.places if p.kind == "zone"}
     edge_at = {}
     for e in scn.edges:
-        edge_at[(e.a, e.b)] = edge_at[(e.b, e.a)] = e
+        edge_at.setdefault((e.a, e.b), []).append(e)
+        if e.a != e.b:
+            edge_at.setdefault((e.b, e.a), []).append(e)
     v_out: list[Violation] = []
     warn: list[str] = []
 
@@ -57,13 +59,20 @@ def check(scn: Scenario, plan: Plan, needs=None, closed: set[str] | None = None,
         else:
             minutes = 0.0
             for a, b in zip(t.path, t.path[1:], strict=False):
-                e = edge_at.get((a, b))
+                # a road and a waterway can join the same two places: take the one this vehicle uses
+                cands = edge_at.get((a, b), [])
+                mode = "water" if v.vclass == "boat" else "road"
+                e = min(cands, key=lambda c: (c.mode != mode, c.id in closed, c.minutes)) if cands else None
                 if e is None:
                     bad("ROUTE_INVALID", f"No road between {a} and {b}", t)
                     break
                 if not t.frozen and (e.id in closed):
                     bad("ROUTE_CLOSED", f"Road {e.name or e.id} ({a}-{b}) is closed", t)
-                if e.max_class == "small" and v.vclass != "small":
+                if e.mode == "water" and v.vclass != "boat":
+                    bad("ROUTE_VEHICLE_CLASS", f"{e.name or e.id} is a waterway; {v.name} is not a boat", t)
+                elif e.mode == "road" and v.vclass == "boat":
+                    bad("ROUTE_VEHICLE_CLASS", f"{e.name or e.id} is a road; {v.name} is a boat", t)
+                elif e.mode == "road" and e.max_class == "small" and v.vclass != "small":
                     bad("ROUTE_VEHICLE_CLASS", f"{e.name or e.id} only allows small vehicles; {v.name} is {v.vclass}", t)
                 minutes += e.minutes
             else:
@@ -137,6 +146,10 @@ def check(scn: Scenario, plan: Plan, needs=None, closed: set[str] | None = None,
         for tid in t.team_ids:
             if tid not in alloc_teams:
                 bad("TEAM_UNALLOCATED", f"{tid} is on board without an assigned need", t)
+        for h in scn.halts:
+            if not t.frozen and t.depart < h.end and t.return_at > h.start:
+                bad("HALT_WINDOW", f"Vehicle on the move during the no-movement window T+{h.start}-T+{h.end}"
+                    + (f" ({h.reason})" if h.reason else ""), t)
         if t.arrive > scn.horizon:
             warn.append(f"Trip {t.id} arrives after the drill horizon (T+{scn.horizon})")
 

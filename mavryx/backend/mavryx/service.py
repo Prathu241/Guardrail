@@ -19,9 +19,12 @@ from .models import NEED_UNIT, Allocation, Need, Plan, Scenario, ScenarioEvent, 
 from .planning import build_input, evaluate, service_minutes
 from .reconcile import RECONCILE_PROMPT_VERSION, deterministic, merge, with_agnes
 from .routing import travel_minutes
-from .scenario import base_drill, generate
+from .scenario import drill as drill_for
+from .scenario import generate
 from .simulator import simulate
 from .store import Store, new_id
+
+HAZARD_OF = {"base": "earthquake", "earthquake": "earthquake", "flood": "flood", "cyclone": "cyclone"}
 
 DEFAULT_DEADLINE = {"critical": 90, "high": 240, "medium": 480, "low": 720}
 PROMPT_VERSIONS = {"extract": EXTRACT_PROMPT_VERSION, "reconcile": RECONCILE_PROMPT_VERSION, "explain": EXPLAIN_PROMPT_VERSION}
@@ -69,9 +72,15 @@ class Service:
     # ------------------------------------------------------------ drills
     def create_drill(self, scenario: str = "base", family: str | None = None, seed: int = 0,
                      preconfirmed: str = "partial") -> dict:
-        scn = base_drill() if scenario == "base" else generate(family or "dev-standard", seed)
+        """scenario: base (earthquake), flood, cyclone, or variation (a seeded family)."""
+        hazard = HAZARD_OF.get(scenario)
+        if hazard:
+            scn = drill_for(hazard)
+        else:
+            scn = generate(family or "dev-standard", seed)
+            hazard = "flood" if scn.id.startswith("flood") else "cyclone" if scn.id.startswith("cyclone") else "earthquake"
         did = new_id("drill")
-        if scenario == "base" and preconfirmed == "partial":
+        if scenario in HAZARD_OF and preconfirmed == "partial":
             # Zone A arrives as live reports during the demo; B and C were confirmed earlier in the drill
             needs = [n for n in scn.needs if n.zone in ("B", "C")]
         elif preconfirmed == "none":
@@ -80,7 +89,8 @@ class Service:
             needs = list(scn.needs)
         for n in needs:
             n.note = (n.note + " " if n.note else "") + "(pre-confirmed in the drill script)"
-        d = {"id": did, "name": scn.name, "scenario": scn.model_dump(), "clock": 0, "closed": [],
+        d = {"id": did, "name": scn.name, "hazard": hazard, "scenario": scn.model_dump(), "clock": 0,
+             "closed": sorted(scn.initially_closed()),
              "needs": [n.model_dump() for n in needs], "approved_plan_id": None, "event_log": [],
              "applied_events": []}
         self.store.put("drill", d, did)
@@ -318,19 +328,30 @@ class Service:
                "needs": [n.model_dump() for n in pi.needs]}
         return self.store.put("plan", rec, drill_id)
 
-    def generate_plans(self, drill_id: str) -> dict:
+    def generate_plans(self, drill_id: str, reserve_vehicle: str | None = None, reserve_until: int | None = None) -> dict:
+        """MAVRYX plan plus the paired urgency-first plan. With reserve_vehicle, the officer holds that
+        vehicle back for critical requests until reserve_until (the flood 'keep a boat in reserve' call)."""
         d = self.drill(drill_id)
         pi = self._input(d)
         if not pi.needs:
             raise WorkflowError("No confirmed needs to plan for: confirm at least one claim")
-        mp = planner.plan(pi, max_seconds=self.settings.solver_seconds)
+        reserve = None
+        if reserve_vehicle:
+            if reserve_vehicle not in {v.id for v in pi.scenario.vehicles}:
+                raise WorkflowError(f"Unknown vehicle {reserve_vehicle}", 404)
+            until = reserve_until if reserve_until is not None else d["clock"] + 240
+            if until <= d["clock"]:
+                raise WorkflowError("The reserve must last past the current drill time")
+            reserve = {reserve_vehicle: min(until, pi.scenario.horizon)}
+        mp = planner.plan(pi, max_seconds=self.settings.solver_seconds, reserve=reserve)
         bp = baseline.plan(self._input(d))
         m = self._save_plan(drill_id, mp, pi)
         b = self._save_plan(drill_id, bp, pi, pair_id=m["id"])
         m["pair_id"] = b["id"]
         self.store.put("plan", m, drill_id)
         self.store.decide(drill_id, m["id"], "plans_generated", detail={"mavryx": m["id"], "urgency_first": b["id"],
-                          "clock": d["clock"], "solver": mp.solver_status, "solve_ms": mp.solve_ms}, actor="system")
+                          "clock": d["clock"], "solver": mp.solver_status, "solve_ms": mp.solve_ms,
+                          "reserve": reserve}, actor="system")
         return {"mavryx": m, "urgency_first": b}
 
     def edit_plan(self, plan_id: str, trips: list[dict], note: str = "") -> dict:
@@ -414,7 +435,8 @@ class Service:
         if to > scn.horizon:
             raise WorkflowError(f"The drill ends at T+{scn.horizon}")
         happened = []
-        reports = {r.get("scenario_event_need"): r for r in demo_reports() if r.get("scenario_event_need")}
+        reports = {r.get("scenario_event_need"): r for r in demo_reports()
+                   if r.get("scenario_event_need") and r.get("drill", "earthquake") == d.get("hazard", "earthquake")}
         for i, e in enumerate(scn.events):
             if i in d["applied_events"] or e.at > to:
                 continue
@@ -426,7 +448,7 @@ class Service:
                 d["closed"].remove(e.edge_id)
                 happened.append({"t": e.at, "type": "road_opened", "edge": e.edge_id, "note": e.note})
             elif e.kind == "new_need" and e.need:
-                demo = reports.get(e.need.id) if scn.id == "eq-drill-base" else None
+                demo = reports.get(e.need.id) if scn.family.startswith("base") else None
                 text = demo["text"] if demo else (f"New request in zone {e.need.zone}: {e.need.quantity} {e.need.unit} "
                                                   f"of {e.need.need_type}, {e.need.urgency}. {e.need.note}")
                 r = self.add_report(drill_id, text, source="Incoming during drill", received_at=e.at)
