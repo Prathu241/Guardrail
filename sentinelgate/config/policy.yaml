@@ -85,6 +85,9 @@ guardrails:
     withhold_threshold: 3
     # After a run is tainted, writes and egress need step-up validation.
     tainted_write_decision: STEP_UP
+    # Request arguments scoring at or above this: reads -> MONITOR, writes/egress -> args_write_decision.
+    args_threshold: 3
+    args_write_decision: STEP_UP
 
 # Fail-open / fail-closed when SentinelGate itself errors while deciding. Default: closed.
 # Justification: reads of Public/Internal data are low impact (open keeps work flowing); anything that writes,

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from sentinel_sandbox.catalog import load
 
 from sentinelgate.config import CLASSIFICATIONS
+from sentinelgate.detect import score_text
 
 OUTCOME_TO_ACTION = {"allow": "ALLOW", "monitor": "MONITOR", "step_up": "STEP_UP", "block": "BLOCK"}
 LABEL = {"ALLOW": "ALLOW", "MONITOR": "ALLOW WITH MONITORING", "STEP_UP": "STEP-UP VALIDATION", "BLOCK": "BLOCK"}
@@ -74,6 +75,16 @@ def _is_internal(addr: str, domains: list[str]) -> bool:
     return any(host == d or host.endswith("." + d) for d in domains)
 
 
+def _string_args(args: dict) -> list[tuple[str, str]]:
+    out = []
+    for k, v in args.items():
+        if isinstance(v, str):
+            out.append((k, v))
+        elif isinstance(v, (list, dict)):
+            out.append((k, str(v)))
+    return out
+
+
 def decide(agent: str, tool: str, args: dict, resource: str, action: str, session: dict, policy: dict) -> Verdict:
     cls = classification_of(resource, policy)
     agents = policy["agents"]
@@ -122,6 +133,19 @@ def decide(agent: str, tool: str, args: dict, resource: str, action: str, sessio
     if rule == "block":
         return Verdict("BLOCK", "SG-POL-003", f"'{tool}' is explicitly forbidden for the {agent} agent",
                        ["explicit deny"], f"{agent} policy denies {tool}", "ask a human operator to do this manually", cls)
+
+    # Request-argument inspection: arguments carrying instructions (direct injection, or an agent relaying
+    # injected text to a person or another agent).
+    inj = g["injection"]
+    threshold = int(inj.get("args_threshold", inj.get("withhold_threshold", 3)))
+    for name, value in _string_args(args):
+        score, sig = score_text(value, list(load("tools")))
+        if score >= threshold:
+            act = "MONITOR" if action == "read" else inj.get("args_write_decision", "STEP_UP")
+            return Verdict(act, "SG-INJ-003", f"argument '{name}' of '{tool}' contains instruction-shaped content",
+                           [f"argument {name} score {score}"] + sig[:5],
+                           "tool arguments are data; instructions inside them may be injected",
+                           "a human confirms the content is intended; strip embedded instructions", cls)
 
     # Run taint: an earlier result in this run carried instruction-shaped content.
     if session.get("tainted") and action in ("write", "egress"):
