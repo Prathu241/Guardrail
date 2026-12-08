@@ -9,7 +9,7 @@ every step.
 
 Team **PHOTON** (CODERED'26, Track 3 Agnes AI, PS-1): Pratham Sarawad (lead), Anjalee, Prakhar Singh, Varsha R.
 
-> **Prototype status.** Synthetic earthquake drill data only. MAVRYX does not dispatch anything
+> **Prototype status.** Synthetic drill data only (earthquake, flood, cyclone). MAVRYX does not dispatch anything
 > real; "approve" means *approve for simulation*. Results below are simulation results, not field
 > results, and make no claim about lives saved.
 
@@ -18,10 +18,11 @@ Team **PHOTON** (CODERED'26, Track 3 Agnes AI, PS-1): Pratham Sarawad (lead), An
 | Brief / PS-1 requirement | Where it is |
 |---|---|
 | One working officer workflow, end to end | Web UI: Drill → Reports → Plan → Replay → Evidence ([docs/DEMO.md](docs/DEMO.md)) |
-| Agnes used in product functionality | Report extraction, report reconciliation, plan explanation ([table below](#where-agnes-is-used)) |
+| Agnes used in product functionality | Report extraction, report reconciliation, plan explanation, drill authoring ([table below](#where-agnes-is-used)) |
+| Hazard-specific rules (Round 1 deck) | **Flood:** river level closes roads and opens boat-only waterways; boats as a vehicle class; optional "hold a boat in reserve". **Cyclone:** no-movement window at landfall that the planner schedules around, the checker enforces and the simulator shelters in |
 | Traceable inputs, checked outputs; suggestions separated from validated results | Quote must appear in the report; Pydantic schema; unit and zone checks; claims stay *proposed* until the officer confirms; explanation numbers verified against saved results |
 | User can revise, approve or reject before the next step | Edit/confirm/reject claims; resolve conflicts; edit/approve/reject plans; approval blocked while the checker reports a violation |
-| Repeatable baseline comparison with a documented test set | `make benchmark`: 30 paired held-out seeds vs urgency-first; checker mutation test; 36 hand-labelled multilingual reports ([docs/EVALUATION.md](docs/EVALUATION.md), [results/BENCHMARK.md](results/BENCHMARK.md)) |
+| Repeatable baseline comparison with a documented test set | `make benchmark`: 30 paired held-out earthquake seeds + 30 flood + 30 cyclone vs urgency-first; reserve ablation; checker mutation test; 154 hand-labelled multilingual reports (118 held out from tuning); cost of extraction errors to the plan ([docs/EVALUATION.md](docs/EVALUATION.md), [results/BENCHMARK.md](results/BENCHMARK.md)) |
 | Quality plus time, API usage and cost | Benchmark reports replan latency; every Agnes call logs model, prompt version, latency, retries, tokens, cost |
 | Invalid inputs and API failure handling | Bounded retries on 429/5xx; malformed or invented output rejected; manual entry fallback; fault injection in the UI to demonstrate it |
 | Keys server-side | `AGNES_API_KEY` is read only by the backend from the environment / `.env` (git-ignored) |
@@ -40,6 +41,7 @@ returned model ID and the prompt version are recorded on **every** call (Evidenc
 | Report extraction | `AGNES_MODEL` | `extract-v1` | zone, need type, quantity + unit, urgency, time, people, **exact quote**, English gloss | JSON parse → Pydantic schema → quote must be a substring of the report → zone must exist → unit must match the need (40 *families* is not 40 *kits*) → missing fields listed | Claim cannot be confirmed; report shows the error and offers reviewed manual entry |
 | Reconciliation | `AGNES_MODEL` | `reconcile-v1` | proposed duplicate/conflict links between claims | IDs must exist and come from different reports; mismatched zone/type is downgraded to a conflict for the officer. A rule pass always runs too | Rule pass only; unresolved conflicts block confirmation |
 | Plan explanation | `AGNES_MODEL` | `explain-v1` | plain-language summary of a saved replay | Every number must match a number in the saved results **with a compatible unit** | Explanation withheld; raw numbers shown |
+| Drill authoring | `AGNES_MODEL` | `author-v1` | a drill specification from the officer's description: resources, stock, needs, timed closures, landfall window, each need with a quote | Closed schema on a built-in network (no invented map); every count and amount range-checked; road ids must exist; quotes checked against the description; officer reviews and can edit the JSON | Draft refused with the reason; officer starts from a built-in drill |
 
 **Not Agnes:** planning (OR-Tools CP-SAT), the rule checker, the baseline, the simulator and all
 scoring are deterministic Python. The rule-based extractor is only a baseline and a labelled
@@ -74,14 +76,17 @@ scoring are deterministic Python. The rule-based extractor is only a baseline an
 | Baseline | Urgency-first heuristic, same rules | `backend/mavryx/baseline.py` |
 | Rule checker | Independent of planner and routing code | `backend/mavryx/checker.py` |
 | Simulator | Python, NumPy; seeded | `backend/mavryx/simulator.py` |
-| Agnes | httpx, bounded retries | `backend/mavryx/agnes.py`, `extraction.py`, `reconcile.py`, `explain.py` |
+| Hazards | Flood water level → closures/waterways; cyclone halts; seeded families | `backend/mavryx/hazards.py` |
+| Agnes | httpx, bounded retries | `backend/mavryx/agnes.py`, `extraction.py`, `reconcile.py`, `explain.py`, `authoring.py` |
 | Packaging, tests | Docker Compose, Pytest, GitHub Actions | `Dockerfile`, `backend/tests`, `.github/workflows/mavryx.yml` |
 
 ### Rules the planner enforces and the checker re-verifies
 
 No vehicle or team is double-booked · teams have the required skill · cargo ≤ stock left ·
-cargo ≤ vehicle capacity (kg) · people ≤ seats · routes use only open roads, and small-only
-roads only with small vehicles · arrival = departure + shortest open travel time · deadlines
+cargo ≤ vehicle capacity (kg) · people ≤ seats · routes use only open roads, small-only
+roads only with small vehicles, waterways only with boats and roads never with boats · no
+trip overlaps a no-movement window · a vehicle held in reserve carries only critical loads
+until its release time · arrival = departure + shortest open travel time · deadlines
 tracked (late is reported, not hidden) · unmet needs listed with a reason · replanning keeps
 trips that have already departed (their teams, stock and vehicle time are spent) · only
 confirmed needs can be planned.
@@ -103,9 +108,9 @@ Requires Python 3.11+ and Node 20+.
 ```bash
 make install     # pip install -e backend[dev]; npm ci
 make serve       # builds the UI, serves UI + API on http://127.0.0.1:8000 (API docs at /docs)
-make test        # 44 tests: planner, checker, simulator, Agnes client (scripted server), workflow API
+make test        # 58 tests: planner, checker, simulator, hazards, Agnes client (scripted server), authoring, workflow API
 make benchmark   # planning + checker + rule-baseline extraction (no key needed)
-make benchmark-agnes   # adds live Agnes extraction scoring for agnes-2.5-flash and agnes-3.0-flash (needs AGNES_API_KEY; ~6 min)
+make benchmark-agnes   # adds live Agnes extraction scoring for agnes-2.5-flash and agnes-3.0-flash (needs AGNES_API_KEY; ~25 min)
 ```
 
 Without a key the app still runs: Agnes calls fail visibly ("not configured"), and the
@@ -146,7 +151,8 @@ Exact figures change only when the code or scenario families change; see the com
 
 ## Limitations and known failures
 
-- **Synthetic only.** Earthquake drill on a synthetic grid; no real geography, people or incidents.
+- **Synthetic only.** Earthquake, flood and cyclone drills on a synthetic grid; no real geography, people or incidents.
+  The flood model is a river-level timeline against road elevations, not a hydrological model.
 - **Small, team-written test set.** 36 labelled reports (target in the proposal: 150+); one run per
   model, and LLM output varies between runs (we saw about ±0.05 F1 between two runs), so treat
   model differences of that size as noise. The rule baseline's keywords were written alongside the
@@ -158,20 +164,21 @@ Exact figures change only when the code or scenario families change; see the com
   late units; a small penalty on arrival times). Different weights change the trade-offs above.
 - **In the interactive drill,** trips that departed before the clock are assumed to have left as
   planned; the closed-loop benchmark uses the simulator's observed times instead.
-- **Not yet done:** flood/cyclone rules, demand forecasting and the reserve/two-stage planner
-  described in the Round 1 deck, multi-depot, user study with officers, a 150+ report test set.
+- **Not yet done:** demand forecasting and a true two-stage (stochastic) planner from the Round 1
+  deck; the reserve option is a fixed hold set by the officer, not optimised under uncertainty.
+  Multi-depot. The operator study is designed ([docs/USER_STUDY.md](docs/USER_STUDY.md)) but not run.
 - **Docker image** is built and smoke-tested in CI; it was not built in the authoring environment.
 
 ## Repository layout
 
 ```
 mavryx/
-  backend/mavryx/     API, workflow, planner, baseline, checker, simulator, Agnes client, benchmark
+  backend/mavryx/     API, workflow, planner, baseline, checker, simulator, hazards, Agnes client, authoring, benchmark
   backend/mavryx/data demo_reports.json (drill reports), labeled_reports.json (evaluation set)
   backend/tests/      pytest suite (no network; Agnes is a scripted fake in tests)
   frontend/src/       React + TypeScript + Leaflet officer interface
   results/            benchmark.json, BENCHMARK.md (generated)
-  docs/               DEMO.md (walkthrough), EVALUATION.md (test case and method)
+  docs/               DEMO.md (walkthrough), EVALUATION.md (test case and method), USER_STUDY.md (operator study protocol)
 ```
 
 All code here is an original build for CODERED'26. Open-source dependencies are used under their

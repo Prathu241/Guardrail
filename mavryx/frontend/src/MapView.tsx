@@ -9,8 +9,10 @@ const STATUS_COLOR: Record<string, string> = {
 };
 const VEHICLE_COLOR = ["#2b59c3", "#8e44ad", "#00897b", "#e64a19"];
 
-export function MapView({ scenario, closed, outcomes, trips }: {
-  scenario: Json; closed: string[]; outcomes: Json[] | null; trips: Json[] | null;
+const WATER = "#1e88e5";
+
+export function MapView({ scenario, closed, clock, outcomes, trips }: {
+  scenario: Json; closed: string[]; clock: number; outcomes: Json[] | null; trips: Json[] | null;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -31,11 +33,21 @@ export function MapView({ scenario, closed, outcomes, trips }: {
     const pos: Record<string, [number, number]> = {};
     for (const p of scenario.places) pos[p.id] = [p.y, p.x];
     for (const e of scenario.edges) {
-      const isClosed = closed.includes(e.id) || !e.open;
-      L.polyline([pos[e.a], pos[e.b]], {
-        color: isClosed ? "#c62828" : e.max_class === "small" ? "#e08a00" : "#7a8794",
+      const isClosed = closed.includes(e.id);
+      const water = e.mode === "water";
+      // a waterway is drawn slightly offset so it stays visible next to the road it replaces
+      const off = water ? 7 : 0;
+      const ends: [number, number][] = [[pos[e.a][0] + off, pos[e.a][1] + off], [pos[e.b][0] + off, pos[e.b][1] + off]];
+      if (water && isClosed) {
+        L.polyline(ends, { color: WATER, weight: 2, dashArray: "2 6", opacity: 0.45 })
+          .bindTooltip(`${e.id} ${e.name || ""}: not navigable yet (opens if the road floods)`).addTo(g);
+        continue;
+      }
+      L.polyline(ends, {
+        color: water ? WATER : isClosed ? "#c62828" : e.max_class === "small" ? "#e08a00" : "#7a8794",
         weight: isClosed ? 4 : 5, dashArray: isClosed ? "8 8" : e.max_class === "small" ? "2 8" : undefined, opacity: 0.85,
-      }).bindTooltip(`${e.id} ${e.name || ""}: ${e.minutes} min${e.max_class === "small" ? ", small vehicles only" : ""}${isClosed ? " (CLOSED)" : ""}`)
+      }).bindTooltip(`${e.id} ${e.name || ""}: ${e.minutes} min${water ? ", boats only" : e.max_class === "small" ? ", small vehicles only" : ""}`
+        + `${e.elevation_m != null ? `, road level ${e.elevation_m} m` : ""}${isClosed ? (e.floods_to ? " (FLOODED)" : " (CLOSED)") : ""}`)
         .addTo(g);
     }
     const vehicles: string[] = scenario.vehicles.map((v: Json) => v.id);
@@ -66,13 +78,24 @@ export function MapView({ scenario, closed, outcomes, trips }: {
     }
   }, [scenario, closed, outcomes, trips]);
 
+  const halts: Json[] = scenario.halts ?? [];
+  const activeHalt = halts.find((h) => h.start <= clock && clock < h.end);
+  const level = [...(scenario.water_level ?? [])].reverse().find((p: [number, number]) => p[0] <= clock);
   return (
     <div className="map-wrap">
+      {(activeHalt || halts.length > 0 || level) && (
+        <div className={"hazard-bar" + (activeHalt ? " active" : "")}>
+          {activeHalt ? <>NO MOVEMENT until T+{activeHalt.end}: {activeHalt.reason}</>
+            : halts.length ? <>No-movement window {halts.map((h) => `T+${h.start}–T+${h.end}`).join(", ")}</> : null}
+          {level && <> River level {level[1]} m (T+{level[0]})</>}
+        </div>
+      )}
       <div ref={el} className="map" aria-label="Synthetic drill map" />
       <div className="legend">
         <span><i style={{ background: "#7a8794" }} /> road</span>
         <span><i style={{ background: "#e08a00" }} /> small vehicles only</span>
         <span><i style={{ background: "#c62828" }} /> closed</span>
+        {scenario.edges.some((e: Json) => e.mode === "water") && <span><i style={{ background: WATER }} /> waterway (boats)</span>}
         <span><b style={{ color: STATUS_COLOR.covered }}>●</b> covered</span>
         <span><b style={{ color: STATUS_COLOR.late }}>●</b> late/partial</span>
         <span><b style={{ color: STATUS_COLOR.unmet }}>●</b> unmet</span>

@@ -18,6 +18,15 @@ Click **New base drill**.
 | 7 | Agnes failure and fallback | Header **Fault injection** | Set `http_503` → extract any report: 3 bounded retries, then the error and **Open manual entry**. Set `bad_quote` → the claim shows "✗ Quote NOT in report" and cannot be confirmed. Set `malformed_json` → rejected by the schema. Set back to `none`. Every attempt is in **Evidence → Agnes calls** (status, retries, HTTP code, fault label). |
 | 8 | Edit, approve, replay | **Plan → Edit plan** | Change a departure so the truck is double-booked → **Check edited plan**: violation listed, approval disabled. Approve the valid plan → **Replay → Simulate approved plan**: metrics for the approved plan and the urgency-first plan under the same seed, the event timeline (closures, reroutes), per-request outcomes. **Draft with Agnes** writes an explanation; its numbers are checked and it is withheld if any is unsupported. **Export replay data (JSON)** downloads everything, including the decision log. |
 
+## Hazard rules (about 2 more minutes)
+
+| # | Step | What to show |
+|---|---|---|
+| 9 | Header: pick **flood** → **New drill** | River level on the map; the river road and village link are already under water (red dashed) and their waterways are blue. **Drill** lists which roads flood at which level. Zone C is reachable only by boat. **Plan → Generate**: boats carry the village's rescue crew and water; the truck takes food to the camp by road. |
+| 10 | **Drill → Advance** to T+160 | Kaveri Nagar's main road floods at T+75 (river 2.1 m); the rooftop report arrives in Hinglish. Extract, confirm, replan: the rescue goes by boat. Try **Hold in reserve: Rescue boat 2** and compare. Say what the benchmark found: a fixed reserve gave no average gain over replanning; it is a what-if, not a recommendation. |
+| 11 | Header: pick **cyclone** → **New drill**, advance to T+130 | Red banner: **NO MOVEMENT until T+190**. Replan: every trip departs at T+190 or later, and the stock that missed the pre-landfall deadline is reported late with the reason. In **Edit plan**, move a departure into the window: the checker raises `HALT_WINDOW` and approval is disabled. |
+| 12 | **Drill → Describe a new drill** | Type a short exercise description → **Draft with Agnes**. Show the range-checked draft, the quote check, edit a value in the JSON, **Create this drill**. |
+
 ## Talking points
 
 * Agnes proposes; deterministic code decides what is trusted; the officer decides what happens.

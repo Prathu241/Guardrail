@@ -81,3 +81,9 @@ label.block input { width: 100%; }
 details summary { cursor: pointer; color: #2b59c3; margin: 6px 0; }
 code { background: #f1f4f7; padding: 0 4px; border-radius: 3px; font-size: 12px; }
 @media (max-width: 1000px) { main { grid-template-columns: 1fr; height: auto; } .map-wrap { height: 380px; } .grid3 { grid-template-columns: 1fr; } }
+
+.hazard-bar { position: absolute; top: 8px; left: 56px; right: 8px; z-index: 500; background: rgba(227,240,251,.95); color: #0d3c61; padding: 4px 10px; font-size: 13px; border-radius: 4px; }
+.hazard-bar.active { background: #c62828; color: #fff; font-weight: 600; }
+.draft pre { max-height: 260px; overflow: auto; font-size: 12px; background: #f5f7f9; padding: 8px; }
+.issues li { color: #8a5a00; }
+.issues li.block { color: #c62828; font-weight: 600; }

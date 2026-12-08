@@ -27,6 +27,14 @@ class NewDrill(BaseModel):
     preconfirmed: Literal["partial", "all", "none"] = "partial"
 
 
+class AuthorReq(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class FromDraft(BaseModel):
+    draft: dict | None = None
+
+
 class PlanReq(BaseModel):
     reserve_vehicle: str | None = None
     reserve_until: int | None = Field(default=None, ge=0)
@@ -174,6 +182,15 @@ def create_app(service: Service | None = None) -> FastAPI:
     @app.post("/api/conflicts/{conflict_id}/resolve")
     def resolve(conflict_id: str, b: Resolve):
         return svc.resolve_conflict(conflict_id, b.action, b.keep_claim_id, b.note)
+
+    @app.post("/api/author")
+    def author(b: AuthorReq):
+        return svc.author_draft(b.text)
+
+    @app.post("/api/author/{draft_id}/create")
+    def from_draft(draft_id: str, b: FromDraft | None = None):
+        d = svc.create_from_draft(draft_id, (b or FromDraft()).draft)
+        return svc.state(d["id"])
 
     @app.post("/api/drills/{drill_id}/plans")
     def plans(drill_id: str, b: PlanReq | None = None):

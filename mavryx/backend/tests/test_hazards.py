@@ -113,3 +113,16 @@ def test_service_flood_drill_with_reserve(tmp_path):
     svc.advance(d["id"], 80)
     d2 = svc.drill(d["id"])
     assert "E2" in d2["closed"] and "W2" not in d2["closed"]
+
+
+def test_study_export_reads_decision_log(tmp_path):
+    from mavryx.study import rows
+    store = Store(str(tmp_path / "s.db"))
+    svc = Service(dataclasses.replace(load(), agnes_api_key="", db_path=str(tmp_path / "s.db")), store=store)
+    d = svc.create_drill("cyclone", preconfirmed="all")
+    out = svc.generate_plans(d["id"])
+    svc.decide_plan(out["mavryx"]["id"], "approve")
+    svc.simulate(d["id"])
+    r = rows(store)[0]
+    assert r["hazard"] == "cyclone" and r["plan_approved"] == 1 and r["s_to_first_approval"] is not None
+    assert r["replay_on_time"] is not None

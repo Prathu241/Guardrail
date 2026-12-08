@@ -35,7 +35,10 @@ export const api = {
   reconcile: (id: string, use_agnes: boolean) => req("POST", `/api/drills/${id}/reconcile`, { use_agnes }),
   resolve: (kid: string, action: string, keep_claim_id?: string) =>
     req("POST", `/api/conflicts/${kid}/resolve`, { action, keep_claim_id }),
-  plans: (id: string) => req("POST", `/api/drills/${id}/plans`),
+  plans: (id: string, reserve?: { reserve_vehicle: string; reserve_until: number }) =>
+    req("POST", `/api/drills/${id}/plans`, reserve ?? {}),
+  author: (text: string) => req("POST", "/api/author", { text }),
+  createFromDraft: (draftId: string, draft?: Json) => req("POST", `/api/author/${draftId}/create`, { draft }),
   editPlan: (pid: string, trips: Json[], note: string) => req("POST", `/api/plans/${pid}/edit`, { trips, note }),
   decide: (pid: string, decision: "approve" | "reject", note: string) =>
     req("POST", `/api/plans/${pid}/decision`, { decision, note }),

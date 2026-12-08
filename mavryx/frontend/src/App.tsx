@@ -7,6 +7,7 @@ const TABS = ["Drill", "Reports", "Plan", "Replay", "Evidence"] as const;
 type Tab = (typeof TABS)[number];
 
 export type Ctx = {
+  load: (state: Json) => void;
   st: Json;
   meta: Json;
   run: (label: string, fn: () => Promise<unknown>) => Promise<unknown>;
@@ -24,6 +25,7 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [hazard, setHazard] = useState<string>("earthquake");
 
   const drillId: string | null = st?.drill?.id ?? null;
 
@@ -63,7 +65,8 @@ export function App() {
   }, [st, selectedPlan]);
 
   if (!st || !meta) return <div className="loading">Loading MAVRYX…</div>;
-  const ctx: Ctx = { st, meta, run, refresh, busy, selectedPlan, setSelectedPlan, go: setTab };
+  const load = (s: Json) => { setSt(s); setSelectedPlan(null); setTab("Drill"); };
+  const ctx: Ctx = { st, meta, run, refresh, busy, selectedPlan, setSelectedPlan, go: setTab, load };
   const d = st.drill;
   const pendingClaims = st.claims.filter((c: Json) => c.status === "needs_review").length;
   const openConflicts = st.conflicts.filter((c: Json) => c.status === "open").length;
@@ -78,8 +81,11 @@ export function App() {
         <div className="clock" title="Drill clock (minutes since T+0)">T+{d.clock} min</div>
         <div className="drill-picker">
           <span>{d.name}</span>
-          <button onClick={async () => { const s = await api.newDrill({}); setSt(s); setSelectedPlan(null); setTab("Drill"); }}>
-            New base drill
+          <select value={hazard} onChange={(e) => setHazard(e.target.value)} aria-label="Hazard for a new drill">
+            {(meta.hazards ?? ["earthquake"]).map((h: string) => <option key={h}>{h}</option>)}
+          </select>
+          <button onClick={async () => load(await api.newDrill({ scenario: hazard === "earthquake" ? "base" : hazard }))}>
+            New drill
           </button>
         </div>
         <div className={"agnes " + (meta.agnes_configured ? "on" : "off")}
@@ -97,7 +103,7 @@ export function App() {
       {busy && <div className="busy">{busy}…</div>}
       <main>
         <section className="left">
-          <MapView scenario={d.scenario} closed={d.closed} outcomes={plan?.plan.outcomes ?? null} trips={plan?.plan.trips ?? null} />
+          <MapView scenario={d.scenario} closed={d.closed} clock={d.clock} outcomes={plan?.plan.outcomes ?? null} trips={plan?.plan.trips ?? null} />
           <p className="map-caption">
             {plan ? <>Map shows <b>{plan.plan.policy}</b> plan {plan.id} ({plan.status}).</> : "No plan yet."}
           </p>

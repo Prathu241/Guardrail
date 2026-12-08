@@ -1,7 +1,8 @@
 # Reproducible test case
 
 Run: `make benchmark` (add `make benchmark-agnes` with a key). Output: `results/benchmark.json`
-(every run, seed and metric) and `results/BENCHMARK.md` (tables). Runtime ≈ 20 s on a laptop CPU.
+(every run, seed and metric) and `results/BENCHMARK.md` (tables). Runtime ≈ 1 min on a laptop CPU
+without Agnes; about 25 min with `--agnes` (154 reports × 2 models, live API).
 The solver runs single-threaded so that two runs give identical numbers.
 
 ## 1. Planning: MAVRYX vs urgency-first
@@ -32,19 +33,41 @@ for critical requests (unserved counted as waiting to the end of the drill, T+72
 critical requests never reached; requests that received nothing; unmet food (kits) and water
 (litres); trips blocked by closures; checker violations; replan latency.
 
+## 1b. Hazard rules: flood and cyclone
+
+**Flood family** (`holdout-flood-surge`, seeds 1000-1029). Rising river (start 1.6-2.0 m,
+0.15-0.35 m/h) against road elevations; a road closes when the river passes its level and its
+flooded street opens as a boat-only waterway. Two boats (400 kg, 6 seats), a truck and a small
+vehicle; 2-4 critical rescue surges between T+120 and T+300 in the low zones.
+
+**Cyclone family** (`holdout-cyclone-landfall`, seeds 1000-1029). A 60-120 min no-movement
+window starting at T+80-160; pre-landfall deadlines; two roads fail and 1-3 requests arrive
+after it.
+
+**Compared.** MAVRYX vs urgency-first (both obey the same hazard rules) and, for floods, an
+ablation: MAVRYX with the last boat held for critical loads until T+300 vs MAVRYX without a
+reserve. Same closed-loop method and paired bootstrap as section 1; worst-case critical wait is
+also reported, since a reserve is meant to protect the tail.
+
 ## 2. Checker mutation test
 
-Valid MAVRYX plans for the 30 held-out scenarios are mutated into invalid ones (vehicle
-double-booked, team double-booked, unqualified team, stock exceeded, capacity exceeded, travel
-faster than the road allows, road closed after planning, large vehicle on a small-only road,
-allocation to an unconfirmed need). We report how many the checker rejects. The mutations were
-written by the same team as the checker.
+Valid MAVRYX plans for the 30 held-out earthquake scenarios and 20 hazard scenarios (10 flood,
+10 cyclone) are mutated into invalid ones (vehicle double-booked, team double-booked,
+unqualified team, stock exceeded, capacity exceeded, travel faster than the road allows, road
+closed after planning, large vehicle on a small-only road, allocation to an unconfirmed need,
+road vehicle on a waterway, boat on a road, trip moved into a no-movement window). We report
+how many the checker rejects. The mutations were written by the same team as the checker.
 
 ## 3. Report extraction
 
-**Test set.** `backend/mavryx/data/labeled_reports.json`: 36 synthetic reports in Kannada,
-Hindi (Devanagari and romanised) and English, with a written labelling guideline in the file
-(including three reports with no request, which should yield no claim). Hand-labelled by the team.
+**Test set.** `backend/mavryx/data/labeled_reports.json`: 154 synthetic reports in Kannada (38),
+Hindi in Devanagari (35) and romanised (34), and English (47), with a written labelling guideline in
+the file. Hand-labelled by the team. They include reports with no request (resolved, negated or
+"not needed"), reports with no identifiable zone, two-zone and two-need reports, explicit
+low urgency, unconfirmed rumours, and amounts in the wrong unit (families, jerrycans, packets),
+which must not become a quantity. **Split:** L01-L36 were written while building, so the prompt
+and the rule baseline's keyword lists saw them; L37-L154 (118 reports) were written afterwards
+and never used for tuning. Scores are reported on all 154 and on the 118 held out.
 
 **Compared.** Agnes (`extract-v1`) vs a keyword-and-regex baseline.
 
@@ -59,7 +82,19 @@ was rejected safely. JSON mode and one bounded repair re-ask were added. The sec
 committed one, had 0 failures for both models. Each figure is a single run; LLM output varies
 between runs.
 
-## 4. Failure handling (tested in `backend/tests/test_agnes.py`, `test_workflow.py`)
+### 3b. What extraction errors cost the plan
+
+The held-out reports are grouped into batches of six. For each batch, MAVRYX plans on the base
+network from (a) the hand labels and (b) what each extractor produced that an officer could
+confirm (zone known, quote found; missing amounts filled with the officer defaults: 1 crew,
+1 medical team, 50 kits, 200 litres; missing urgency = high). Both plans are scored against
+the labels: a labelled need is met if planned units for a need with the same zone and type
+cover it by the labelled deadline. This converts extraction F1 into planned outcomes. It uses
+planned arrivals (deterministic), not the simulator, and assumes the officer confirms what the
+extractor proposed without corrections, so it is the cost of extraction errors **if the
+officer does not catch them**.
+
+## 4. Failure handling (tested in `backend/tests/test_agnes.py`, `test_workflow.py`, `test_authoring.py`)
 
 | Fault | Expected behaviour | Tested |
 |---|---|---|
@@ -73,8 +108,11 @@ between runs.
 | Unknown zone, wrong unit ("families") | Field cleared and listed as officer input | yes |
 | Explanation with an unsupported number or unit | Withheld; raw numbers shown | yes |
 | API key missing | Visible "not configured" error; app keeps working with manual entry | yes |
+| Drill authoring: out-of-range values, boats outside a flood, short landfall window | Rejected by the schema; one repair re-ask; then a clean refusal | yes |
+| Drill authoring: unknown road id / quote not in the description | Blocks creation / flagged for the officer; the officer can fix the JSON | yes |
 
 ## 5. What is not evaluated yet
 
-A larger labelled set (150+) and repeated runs per model; running the planner on Agnes-extracted vs gold inputs;
-an operator study (spreadsheet vs MAVRYX, counterbalanced); flood and cyclone scenarios.
+Repeated runs per model (each extraction figure is one live run; LLM output varies between runs).
+The operator study: protocol in [USER_STUDY.md](USER_STUDY.md), not yet run. Drill authoring
+quality is tested for safety (schema, ranges, quotes), not scored against labelled descriptions.

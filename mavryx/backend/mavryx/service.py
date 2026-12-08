@@ -9,8 +9,9 @@ from __future__ import annotations
 import json
 from importlib import resources
 
-from . import baseline, planner
+from . import authoring, baseline, planner
 from .agnes import AgnesClient, AgnesError
+from .authoring import AUTHOR_PROMPT_VERSION
 from .checker import check
 from .config import Settings
 from .explain import EXPLAIN_PROMPT_VERSION, explain
@@ -27,7 +28,8 @@ from .store import Store, new_id
 HAZARD_OF = {"base": "earthquake", "earthquake": "earthquake", "flood": "flood", "cyclone": "cyclone"}
 
 DEFAULT_DEADLINE = {"critical": 90, "high": 240, "medium": 480, "low": 720}
-PROMPT_VERSIONS = {"extract": EXTRACT_PROMPT_VERSION, "reconcile": RECONCILE_PROMPT_VERSION, "explain": EXPLAIN_PROMPT_VERSION}
+PROMPT_VERSIONS = {"extract": EXTRACT_PROMPT_VERSION, "reconcile": RECONCILE_PROMPT_VERSION, "explain": EXPLAIN_PROMPT_VERSION,
+                   "author": AUTHOR_PROMPT_VERSION}
 
 
 class WorkflowError(Exception):
@@ -95,6 +97,46 @@ class Service:
              "applied_events": []}
         self.store.put("drill", d, did)
         self.store.decide(did, did, "drill_created", detail={"scenario": scn.id, "preconfirmed": preconfirmed})
+        return d
+
+    # ------------------------------------------------------------ drill authoring (Agnes drafts, officer creates)
+    def author_draft(self, text: str) -> dict:
+        text = (text or "").strip()
+        if len(text) < 20:
+            raise WorkflowError("Describe the drill in at least a sentence")
+        rec = {"id": new_id("draft"), "text": text, "status": "draft", "model": self.settings.agnes_model,
+               "prompt_version": AUTHOR_PROMPT_VERSION, "draft": None, "issues": [], "error": None}
+        try:
+            draft, _ = authoring.author_with_agnes(self.client(None), text)
+            rec["draft"] = draft.model_dump()
+            rec["issues"] = authoring.review(draft, text)
+        except AgnesError as e:
+            rec["error"] = {"kind": e.kind, "detail": e.detail,
+                            "fallback": "Start from a built-in drill (earthquake, flood or cyclone) instead"}
+        return self.store.put("draft", rec)
+
+    def create_from_draft(self, draft_id: str, edited: dict | None = None) -> dict:
+        rec = self._get(draft_id, "draft")
+        raw = edited if edited is not None else rec["draft"]
+        if raw is None:
+            raise WorkflowError("This draft has no valid specification; Agnes failed. Edit it or start from a built-in drill")
+        try:
+            draft = authoring.AuthoredDrill.model_validate(raw)
+        except Exception as e:  # pydantic ValidationError
+            raise WorkflowError(f"Draft is not valid: {e}") from e
+        issues = authoring.review(draft, rec["text"])
+        if any(i.startswith("BLOCK") for i in issues):
+            raise WorkflowError("; ".join(i for i in issues if i.startswith("BLOCK")))
+        scn = authoring.build(draft)
+        did = new_id("drill")
+        d = {"id": did, "name": scn.name, "hazard": draft.hazard, "scenario": scn.model_dump(), "clock": 0,
+             "closed": sorted(scn.initially_closed()), "needs": [n.model_dump() for n in scn.needs],
+             "approved_plan_id": None, "event_log": [], "applied_events": [], "authored_from": draft_id}
+        self.store.put("drill", d, did)
+        self.store.decide(did, did, "drill_created", detail={"scenario": scn.id, "authored_from": draft_id,
+                          "edited_by_officer": edited is not None, "issues_shown": issues})
+        rec["status"], rec["drill_id"] = "created", did
+        self.store.put("draft", rec)
         return d
 
     def state(self, drill_id: str) -> dict:

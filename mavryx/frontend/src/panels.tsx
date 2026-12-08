@@ -22,8 +22,16 @@ export function DrillPanel({ ctx }: { ctx: Ctx }) {
 
   return (
     <div>
-      <h2>Earthquake drill</h2>
-      <p className="muted">Synthetic scenario. Resources below are what the planner may use; it never double-books them.</p>
+      <h2>{d.name}</h2>
+      <p className="muted">Synthetic {d.hazard ?? "earthquake"} scenario. Resources below are what the planner may use; it never double-books them.
+        {d.hazard === "flood" && " Roads flood as the river rises; flooded streets become waterways that only boats can use."}
+        {d.hazard === "cyclone" && " No vehicle may move during the landfall window; plans are made around it."}</p>
+      {(scn.halts ?? []).map((h: Json, i: number) => (
+        <div key={i} className="missing">No-movement window T+{h.start} to T+{h.end}: {h.reason}</div>
+      ))}
+      {(scn.water_level ?? []).length > 0 && (
+        <p className="muted small">River level forecast: {scn.water_level.map((p: [number, number]) => `T+${p[0]} ${p[1]} m`).join(" · ")}</p>
+      )}
       <div className="grid3">
         <div className="card">
           <h3>Teams</h3>
@@ -57,14 +65,15 @@ export function DrillPanel({ ctx }: { ctx: Ctx }) {
 
       <h3>Roads</h3>
       <table>
-        <thead><tr><th>Road</th><th>Between</th><th>Minutes</th><th>Access</th><th>State</th><th /></tr></thead>
+        <thead><tr><th>Route</th><th>Between</th><th>Minutes</th><th>Access</th><th>State</th><th /></tr></thead>
         <tbody>
           {scn.edges.map((e: Json) => {
             const closed = d.closed.includes(e.id);
             return (
               <tr key={e.id}>
                 <td>{e.id} <span className="muted small">{e.name}</span></td><td>{e.a}–{e.b}</td><td>{e.minutes}</td>
-                <td>{e.max_class === "small" ? "small vehicles only" : "all"}</td>
+                <td>{e.mode === "water" ? "boats only" : e.max_class === "small" ? "small vehicles only" : "road vehicles"}
+                  {e.elevation_m != null && <span className="muted small"> · floods above {e.elevation_m} m</span>}</td>
                 <td>{closed ? <Status s="closed" /> : <Status s="open" />}</td>
                 <td><button className="link" onClick={() => run(closed ? "Opening road" : "Closing road", () => api.road(d.id, e.id, closed))}>
                   {closed ? "reopen" : "close"}</button></td>
@@ -82,13 +91,59 @@ export function DrillPanel({ ctx }: { ctx: Ctx }) {
       </div>
       {st.upcoming_events.length > 0 && (
         <p className="muted small">Scheduled in this drill: {st.upcoming_events.map((e: Json) =>
-          `T+${e.at} ${e.kind === "new_need" ? "an incoming report" : `road ${e.edge_id} ${e.kind === "close_route" ? "closes" : "opens"}`}`).join("; ")}.
+          `T+${e.at} ${e.kind === "new_need" ? "an incoming report" : `route ${e.edge_id} ${e.kind === "close_route" ? "closes" : "opens"}`}`).join("; ")}.
           After a change, generate a new plan: departed trips are kept.</p>
       )}
       {d.event_log.length > 0 && (
         <ul className="events">{d.event_log.map((e: Json, i: number) => (
           <li key={i}>T+{e.t}: {e.type.replace("_", " ")} {e.edge ?? ""} {e.note ? `– ${e.note}` : ""}</li>
         ))}</ul>
+      )}
+      <AuthorDrill ctx={ctx} />
+    </div>
+  );
+}
+
+function AuthorDrill({ ctx }: { ctx: Ctx }) {
+  const { meta, load } = ctx;
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [rec, setRec] = useState<Json>(null);
+  const [json, setJson] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <div className="card draft">
+      <h3>Describe a new drill (Agnes drafts it, you create it)</h3>
+      <p className="muted small">Agnes fills a fixed schema on one of the three built-in networks: resources, stock, needs, road
+        closures and a landfall window. Every value is range-checked; each need must quote your text. You review and edit the
+        draft before anything is created.</p>
+      <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="e.g. Flood exercise: 3 rescue crews, 2 boats, one truck. Rooftop rescue in Kaveri Nagar within 90 minutes; the riverside village needs 600 litres of water by noon…" />
+      <div className="row">
+        <button disabled={busy || !meta.agnes_configured || text.trim().length < 20} onClick={async () => {
+          setBusy(true); setErr(null);
+          try { const r = await api.author(text); setRec(r); setJson(r.draft ? JSON.stringify(r.draft, null, 2) : ""); }
+          catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+        }}>{busy ? "Agnes is drafting…" : "Draft with Agnes"}</button>
+        {!meta.agnes_configured && <span className="muted small">Agnes not configured: start from a built-in drill instead.</span>}
+      </div>
+      {err && <div className="missing">{err}</div>}
+      {rec?.error && <div className="missing">Agnes failed ({rec.error.kind}): {rec.error.detail}. {rec.error.fallback}.</div>}
+      {rec && (
+        <>
+          {rec.issues.length > 0 && <ul className="issues">{rec.issues.map((i: string) =>
+            <li key={i} className={i.startsWith("BLOCK") ? "block" : ""}>{i}</li>)}</ul>}
+          <p className="muted small">Draft {rec.id} · {rec.model} · {rec.prompt_version}. Edit the JSON if needed:</p>
+          <textarea rows={12} value={json} onChange={(e) => setJson(e.target.value)} spellCheck={false} />
+          <div className="row">
+            <button className="primary" disabled={!json} onClick={async () => {
+              setErr(null);
+              try { load(await api.createFromDraft(rec.id, JSON.parse(json))); setRec(null); setText(""); }
+              catch (e) { setErr((e as Error).message); }
+            }}>Create this drill</button>
+            <button onClick={() => setRec(null)}>Discard</button>
+          </div>
+        </>
       )}
     </div>
   );
@@ -210,7 +265,8 @@ export function ReportsPanel({ ctx }: { ctx: Ctx }) {
             if (r) { setText(r.text); setSource(r.source); }
           }}>
             <option value="">Load a sample report…</option>
-            {meta.demo_reports.map((r: Json) => <option key={r.id} value={r.id}>{r.label}</option>)}
+            {meta.demo_reports.filter((r: Json) => (r.drill ?? "earthquake") === (st.drill.hazard ?? "earthquake"))
+              .map((r: Json) => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
           <input placeholder="Source (e.g. phone call)" value={source} onChange={(e) => setSource(e.target.value)} />
         </div>
@@ -374,6 +430,8 @@ export function PlanPanel({ ctx }: { ctx: Ctx }) {
   const d = st.drill;
   const [editing, setEditing] = useState(false);
   const [note, setNote] = useState("");
+  const [reserveVehicle, setReserveVehicle] = useState("");
+  const [reserveUntil, setReserveUntil] = useState<number>(d.clock + 240);
   const plans: Json[] = st.plans;
   const latest = [...plans].reverse().find((p) => p.plan.policy === "mavryx");
   const current = plans.find((p) => p.id === selectedPlan) ?? latest;
@@ -385,7 +443,8 @@ export function PlanPanel({ ctx }: { ctx: Ctx }) {
       <h2>Plan</h2>
       <div className="row">
         <button className="primary" disabled={!d.needs.length} onClick={async () => {
-          const out = (await run("Planning with CP-SAT and the baseline", () => api.plans(d.id))) as Json;
+          const reserve = reserveVehicle ? { reserve_vehicle: reserveVehicle, reserve_until: reserveUntil } : undefined;
+          const out = (await run("Planning with CP-SAT and the baseline", () => api.plans(d.id, reserve))) as Json;
           if (out) setSelectedPlan(out.mavryx.id);
         }}>{plans.length ? "Replan now (T+" + d.clock + ")" : "Generate plan"}</button>
         {plans.length > 0 && (
@@ -393,6 +452,19 @@ export function PlanPanel({ ctx }: { ctx: Ctx }) {
             {[...plans].reverse().map((p) => <option key={p.id} value={p.id}>{p.id} · {p.plan.policy} · T+{p.clock} · {p.status}</option>)}
           </select>
         )}
+      </div>
+      <div className="row small">
+        <label title="Hold a vehicle back for critical requests only, e.g. keep one boat free for rooftop rescues">
+          Hold in reserve{" "}
+          <select value={reserveVehicle} onChange={(e) => setReserveVehicle(e.target.value)}>
+            <option value="">no reserve</option>
+            {d.scenario.vehicles.map((v: Json) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </label>
+        {reserveVehicle && <label> critical-only until T+
+          <input type="number" value={reserveUntil} min={d.clock + 1} onChange={(e) => setReserveUntil(Number(e.target.value))} style={{ width: 70 }} />
+        </label>}
+        {reserveVehicle && <span className="muted">The benchmark found no average gain from a fixed reserve; use it as a what-if.</span>}
       </div>
       {!plans.length && <p className="muted">Confirm needs first, then generate. MAVRYX and the urgency-first baseline plan from the same inputs.</p>}
       {current && (
@@ -561,6 +633,31 @@ export function EvidencePanel({ ctx }: { ctx: Ctx }) {
             {(bench.extraction.agnes_runs ?? []).length
               ? (bench.extraction.agnes_runs as Json[]).map((r) => `; ${r.model_requested} ${r.micro_f1} (${r.failed_reports.length} failed, median ${Math.round(r.latency_ms_median)} ms)`).join("")
               : "; Agnes not scored in this run"}.</p>
+          {bench.hazards && Object.entries(bench.hazards).map(([hz, h]: [string, Json]) => (
+            <Fragment key={hz}>
+              <h3>{hz === "flood" ? "Flood" : "Cyclone"} ({h.family}, {h.runs} paired runs)</h3>
+              <table>
+                <thead><tr><th>Metric</th><th>MAVRYX</th><th>Urgency-first</th><th>Diff [95% CI]</th><th>Better/worse/tie</th></tr></thead>
+                <tbody>{Object.entries(h.mavryx_vs_urgency_first).map(([k, s]: [string, Json]) => (
+                  <tr key={k}><td className="small">{s.label}</td><td>{s.a_mean}</td><td>{s.b_mean}</td>
+                    <td>{s.mean_diff} [{s.ci95[0]}, {s.ci95[1]}]</td><td>{s.a_better}/{s.a_worse}/{s.ties}</td></tr>
+                ))}</tbody>
+              </table>
+              {h.reserve_vs_mavryx && <p className="muted small">Boat reserve (critical-only until T+{h.reserve_until}) vs none:{" "}
+                {Object.values(h.reserve_vs_mavryx).map((s: Json) => `${s.label}: ${s.mean_diff} [${s.ci95[0]}, ${s.ci95[1]}]`).join("; ")}.</p>}
+            </Fragment>
+          ))}
+          {bench.extraction.impact && (
+            <>
+              <h3>What extraction errors cost the plan ({bench.extraction.impact.reports} held-out reports)</h3>
+              <table>
+                <thead><tr><th>Needs from</th><th>Labelled needs met</th><th>Critical met</th><th>No credit (wrong/late)</th></tr></thead>
+                <tbody>{Object.entries(bench.extraction.impact.results).map(([k, t]: [string, Json]) => (
+                  <tr key={k}><td>{k}</td><td>{t.gold_needs_met}/{t.gold_needs}</td><td>{t.critical_met}/{t.critical_needs}</td><td>{t.uncredited_needs}</td></tr>
+                ))}</tbody>
+              </table>
+            </>
+          )}
         </>
       )}
     </div>
