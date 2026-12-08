@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T07:26:54+00:00",
+ "generated_at": "2026-12-08T07:37:43+00:00",
  "environment": {
   "python": "3.13.18",
   "ortools": "9.15.6755",
@@ -7,8 +7,8 @@
   "cpu_count": 4,
   "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
   "solver_seconds": 5.0,
-  "workers": 8,
-  "git_commit": "adf9246",
+  "workers": 1,
+  "git_commit": "5598dcd",
   "noise_sigma": 0.15
  },
  "planning": {
@@ -31,7 +31,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 10.6
+     "mean_replan_ms": 9.92
     },
     "urgency_first": {
      "needs": 6,
@@ -56,14 +56,14 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     45.65,
-     25.46,
-     3.22,
-     3.12
+     39.55,
+     26.48,
+     1.61,
+     1.67
     ],
     "baseline_replan_ms": [
-     0.1,
-     0.07,
+     0.11,
+     0.06,
      0.04,
      0.04
     ]
@@ -86,7 +86,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 5.43
+     "mean_replan_ms": 3.74
     },
     "urgency_first": {
      "needs": 7,
@@ -111,15 +111,15 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     22.62,
-     3.78,
-     3.53,
-     8.98
+     29.76,
+     2.17,
+     2.13,
+     6.93
     ],
     "baseline_replan_ms": [
-     0.1,
+     0.11,
      0.05,
-     0.04,
+     0.05,
      0.06
     ]
    },
@@ -141,7 +141,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 11.76
+     "mean_replan_ms": 9.95
     },
     "urgency_first": {
      "needs": 7,
@@ -157,7 +157,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.07
+     "mean_replan_ms": 0.06
     },
     "solver_status": [
      "OPTIMAL",
@@ -166,15 +166,15 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     48.07,
-     15.1,
-     9.85,
-     10.34
+     29.23,
+     13.19,
+     7.89,
+     8.78
     ],
     "baseline_replan_ms": [
-     0.12,
-     0.09,
+     0.19,
      0.06,
+     0.05,
      0.06
     ]
    },
@@ -196,7 +196,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 8.71
+     "mean_replan_ms": 6.04
     },
     "urgency_first": {
      "needs": 10,
@@ -212,7 +212,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.07
+     "mean_replan_ms": 0.06
     },
     "solver_status": [
      "OPTIMAL",
@@ -221,14 +221,14 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     79.95,
-     9.1,
-     4.05,
-     12.97
+     83.88,
+     6.02,
+     1.92,
+     10.18
     ],
     "baseline_replan_ms": [
-     0.13,
-     0.1,
+     0.11,
+     0.07,
      0.05,
      0.07
     ]
@@ -251,7 +251,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 20.91
+     "mean_replan_ms": 16.2
     },
     "urgency_first": {
      "needs": 7,
@@ -267,7 +267,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.1
+     "mean_replan_ms": 0.07
     },
     "solver_status": [
      "OPTIMAL",
@@ -276,16 +276,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     32.68,
-     29.01,
-     25.32,
-     8.41
+     28.09,
+     24.35,
+     20.18,
+     4.07
     ],
     "baseline_replan_ms": [
-     0.16,
-     0.11,
      0.1,
-     0.1
+     0.08,
+     0.07,
+     0.07
     ]
    },
    {
@@ -306,7 +306,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 13.94
+     "mean_replan_ms": 9.64
     },
     "urgency_first": {
      "needs": 8,
@@ -322,7 +322,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.07
+     "mean_replan_ms": 0.09
     },
     "solver_status": [
      "OPTIMAL",
@@ -331,16 +331,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     128.62,
-     16.93,
-     19.1,
-     5.79
+     58.18,
+     10.42,
+     14.81,
+     3.7
     ],
     "baseline_replan_ms": [
      0.12,
-     0.07,
+     0.11,
      0.08,
-     0.07
+     0.08
     ]
    },
    {
@@ -361,7 +361,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 11.22
+     "mean_replan_ms": 7.55
     },
     "urgency_first": {
      "needs": 7,
@@ -377,7 +377,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.1
+     "mean_replan_ms": 0.07
     },
     "solver_status": [
      "OPTIMAL",
@@ -386,16 +386,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     21.04,
-     14.47,
-     10.52,
-     8.66
+     18.27,
+     10.59,
+     7.38,
+     4.69
     ],
     "baseline_replan_ms": [
-     0.15,
-     0.11,
      0.1,
-     0.1
+     0.08,
+     0.07,
+     0.07
     ]
    },
    {
@@ -416,7 +416,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 11.75
+     "mean_replan_ms": 9.87
     },
     "urgency_first": {
      "needs": 8,
@@ -432,7 +432,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.1
+     "mean_replan_ms": 0.08
     },
     "solver_status": [
      "OPTIMAL",
@@ -441,15 +441,15 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     162.82,
-     13.53,
-     11.7,
-     10.03
+     87.48,
+     10.97,
+     9.45,
+     9.19
     ],
     "baseline_replan_ms": [
-     0.18,
-     0.08,
-     0.12,
+     0.17,
+     0.07,
+     0.09,
      0.09
     ]
    },
@@ -459,19 +459,19 @@
     "scenario": "eq-holdout-sparse-fleet-1008",
     "mavryx": {
      "needs": 6,
-     "fulfilled_on_time": 4,
-     "fulfilled_on_time_rate": 0.6667,
+     "fulfilled_on_time": 3,
+     "fulfilled_on_time_rate": 0.5,
      "unserved_requests": 0,
      "unmet_food_kits": 4,
      "unmet_water_litres": 0,
      "critical_needs": 4,
-     "mean_wait_critical_min": 78.25,
-     "max_wait_critical_min": 145.0,
+     "mean_wait_critical_min": 104.25,
+     "max_wait_critical_min": 236.0,
      "critical_unserved": 0,
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 7.2
+     "mean_replan_ms": 2.89
     },
     "urgency_first": {
      "needs": 6,
@@ -496,13 +496,13 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     35.07,
-     6.2,
-     5.76,
-     9.63
+     45.25,
+     3.04,
+     2.2,
+     3.42
     ],
     "baseline_replan_ms": [
-     0.1,
+     0.08,
      0.05,
      0.05,
      0.06
@@ -526,7 +526,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 23.56
+     "mean_replan_ms": 21.09
     },
     "urgency_first": {
      "needs": 8,
@@ -542,7 +542,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.09
+     "mean_replan_ms": 0.08
     },
     "solver_status": [
      "OPTIMAL",
@@ -551,16 +551,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     57.69,
-     21.54,
-     26.81,
-     22.32
+     39.4,
+     20.21,
+     26.01,
+     17.04
     ],
     "baseline_replan_ms": [
-     0.12,
+     0.1,
+     0.07,
      0.08,
-     0.09,
-     0.09
+     0.08
     ]
    },
    {
@@ -581,7 +581,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 12.12
+     "mean_replan_ms": 11.38
     },
     "urgency_first": {
      "needs": 8,
@@ -597,7 +597,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.08
+     "mean_replan_ms": 0.07
     },
     "solver_status": [
      "OPTIMAL",
@@ -606,16 +606,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     152.28,
-     17.99,
-     14.66,
-     3.71
+     486.12,
+     15.82,
+     15.22,
+     3.11
     ],
     "baseline_replan_ms": [
      0.12,
      0.08,
      0.08,
-     0.09
+     0.06
     ]
    },
    {
@@ -636,7 +636,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 15.47
+     "mean_replan_ms": 11.71
     },
     "urgency_first": {
      "needs": 7,
@@ -652,7 +652,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.08
+     "mean_replan_ms": 0.06
     },
     "solver_status": [
      "OPTIMAL",
@@ -661,16 +661,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     216.61,
-     16.88,
-     17.01,
-     12.52
+     387.37,
+     13.93,
+     13.16,
+     8.03
     ],
     "baseline_replan_ms": [
-     0.13,
-     0.07,
-     0.07,
-     0.09
+     0.1,
+     0.06,
+     0.06,
+     0.06
     ]
    },
    {
@@ -691,7 +691,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 34.13
+     "mean_replan_ms": 30.33
     },
     "urgency_first": {
      "needs": 8,
@@ -707,7 +707,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.1
+     "mean_replan_ms": 0.08
     },
     "solver_status": [
      "OPTIMAL",
@@ -716,14 +716,14 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     146.65,
-     32.01,
-     32.06,
-     38.33
+     345.19,
+     25.56,
+     24.72,
+     40.71
     ],
     "baseline_replan_ms": [
-     0.15,
-     0.13,
+     0.14,
+     0.08,
      0.07,
      0.1
     ]
@@ -746,7 +746,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 15.47
+     "mean_replan_ms": 7.39
     },
     "urgency_first": {
      "needs": 9,
@@ -762,7 +762,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.14
+     "mean_replan_ms": 0.09
     },
     "solver_status": [
      "OPTIMAL",
@@ -771,16 +771,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     547.31,
-     13.9,
-     6.96,
-     25.54
+     1151.72,
+     10.52,
+     3.84,
+     7.81
     ],
     "baseline_replan_ms": [
-     0.19,
-     0.13,
-     0.11,
-     0.18
+     0.18,
+     0.1,
+     0.07,
+     0.09
     ]
    },
    {
@@ -801,7 +801,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 35.44
+     "mean_replan_ms": 47.82
     },
     "urgency_first": {
      "needs": 10,
@@ -826,16 +826,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     801.52,
-     61.63,
-     38.53,
-     6.17
+     1116.63,
+     101.86,
+     37.74,
+     3.86
     ],
     "baseline_replan_ms": [
-     0.23,
-     0.14,
+     0.19,
+     0.13,
      0.12,
-     0.1
+     0.11
     ]
    },
    {
@@ -856,7 +856,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 10.97
+     "mean_replan_ms": 8.45
     },
     "urgency_first": {
      "needs": 10,
@@ -872,7 +872,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.11
+     "mean_replan_ms": 0.09
     },
     "solver_status": [
      "OPTIMAL",
@@ -881,16 +881,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     165.36,
-     14.88,
-     12.02,
-     6.0
+     695.63,
+     11.55,
+     9.74,
+     4.06
     ],
     "baseline_replan_ms": [
-     0.18,
-     0.11,
      0.12,
-     0.11
+     0.12,
+     0.08,
+     0.08
     ]
    },
    {
@@ -911,7 +911,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 8.26
+     "mean_replan_ms": 6.44
     },
     "urgency_first": {
      "needs": 10,
@@ -927,7 +927,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.12
+     "mean_replan_ms": 0.1
     },
     "solver_status": [
      "OPTIMAL",
@@ -936,16 +936,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     182.5,
-     13.74,
-     5.54,
-     5.51
+     1660.29,
+     11.57,
+     3.86,
+     3.88
     ],
     "baseline_replan_ms": [
-     0.16,
-     0.12,
+     0.19,
+     0.11,
      0.1,
-     0.13
+     0.1
     ]
    },
    {
@@ -966,7 +966,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 25.93
+     "mean_replan_ms": 61.38
     },
     "urgency_first": {
      "needs": 8,
@@ -982,7 +982,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.11
+     "mean_replan_ms": 0.14
     },
     "solver_status": [
      "OPTIMAL",
@@ -991,16 +991,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     746.99,
-     41.74,
-     27.39,
-     8.67
+     274.8,
+     74.21,
+     82.02,
+     27.9
     ],
     "baseline_replan_ms": [
-     0.16,
-     0.1,
-     0.12,
-     0.1
+     0.23,
+     0.14,
+     0.13,
+     0.16
     ]
    },
    {
@@ -1021,7 +1021,7 @@
      "blocked_trips": 1,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 22.69
+     "mean_replan_ms": 18.01
     },
     "urgency_first": {
      "needs": 9,
@@ -1046,14 +1046,14 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     254.1,
-     23.38,
-     36.91,
-     7.78
+     674.46,
+     18.29,
+     30.75,
+     4.98
     ],
     "baseline_replan_ms": [
      0.14,
-     0.09,
+     0.08,
      0.09,
      0.07
     ]
@@ -1076,7 +1076,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 16.92
+     "mean_replan_ms": 11.52
     },
     "urgency_first": {
      "needs": 9,
@@ -1092,7 +1092,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 4,
-     "mean_replan_ms": 0.09
+     "mean_replan_ms": 0.08
     },
     "solver_status": [
      "OPTIMAL",
@@ -1101,15 +1101,15 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     780.12,
-     21.87,
-     23.25,
-     5.63
+     2695.04,
+     15.96,
+     15.34,
+     3.27
     ],
     "baseline_replan_ms": [
-     0.14,
-     0.11,
-     0.09,
+     0.12,
+     0.1,
+     0.07,
      0.07
     ]
    },
@@ -1131,7 +1131,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 37.11
+     "mean_replan_ms": 40.46
     },
     "urgency_first": {
      "needs": 10,
@@ -1147,7 +1147,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.11
+     "mean_replan_ms": 0.1
     },
     "solver_status": [
      "OPTIMAL",
@@ -1157,18 +1157,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     268.15,
-     51.91,
-     59.64,
-     17.23,
-     19.64
+     152.02,
+     55.06,
+     79.04,
+     12.66,
+     15.08
     ],
     "baseline_replan_ms": [
-     0.18,
+     0.16,
      0.1,
-     0.1,
+     0.09,
      0.12,
-     0.11
+     0.09
     ]
    },
    {
@@ -1189,7 +1189,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 17.54
+     "mean_replan_ms": 19.86
     },
     "urgency_first": {
      "needs": 11,
@@ -1215,18 +1215,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     155.36,
-     20.94,
+     129.18,
+     20.28,
      14.66,
-     18.71,
-     15.84
+     28.58,
+     15.93
     ],
     "baseline_replan_ms": [
-     0.19,
+     0.17,
      0.16,
      0.11,
      0.1,
-     0.16
+     0.15
     ]
    },
    {
@@ -1247,7 +1247,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 18.18
+     "mean_replan_ms": 16.96
     },
     "urgency_first": {
      "needs": 10,
@@ -1263,7 +1263,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.38
+     "mean_replan_ms": 0.32
     },
     "solver_status": [
      "OPTIMAL",
@@ -1273,18 +1273,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     110.87,
-     14.55,
-     9.95,
-     17.35,
-     30.86
+     259.09,
+     11.38,
+     7.13,
+     18.51,
+     30.83
     ],
     "baseline_replan_ms": [
-     0.17,
-     0.13,
-     0.12,
+     0.15,
+     0.11,
+     0.09,
      0.1,
-     1.15
+     0.99
     ]
    },
    {
@@ -1305,7 +1305,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 44.94
+     "mean_replan_ms": 23.57
     },
     "urgency_first": {
      "needs": 9,
@@ -1321,7 +1321,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.12
+     "mean_replan_ms": 0.11
     },
     "solver_status": [
      "OPTIMAL",
@@ -1331,18 +1331,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     178.36,
-     80.06,
-     53.61,
-     22.65,
-     23.43
+     162.94,
+     37.4,
+     37.81,
+     9.46,
+     9.59
     ],
     "baseline_replan_ms": [
      0.15,
+     0.11,
      0.13,
-     0.12,
-     0.12,
-     0.11
+     0.1,
+     0.1
     ]
    },
    {
@@ -1363,7 +1363,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 31.15
+     "mean_replan_ms": 56.71
     },
     "urgency_first": {
      "needs": 11,
@@ -1379,7 +1379,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.12
+     "mean_replan_ms": 0.18
     },
     "solver_status": [
      "OPTIMAL",
@@ -1389,18 +1389,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     162.22,
-     27.96,
-     31.42,
-     34.94,
-     30.29
+     263.39,
+     33.78,
+     56.29,
+     56.88,
+     79.9
     ],
     "baseline_replan_ms": [
+     0.31,
      0.18,
-     0.14,
-     0.11,
-     0.11,
-     0.11
+     0.19,
+     0.17,
+     0.16
     ]
    },
    {
@@ -1421,7 +1421,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 17.03
+     "mean_replan_ms": 15.42
     },
     "urgency_first": {
      "needs": 9,
@@ -1437,7 +1437,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.09
+     "mean_replan_ms": 0.08
     },
     "solver_status": [
      "OPTIMAL",
@@ -1447,18 +1447,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     44.03,
-     18.76,
-     30.59,
-     10.76,
-     8.01
+     97.86,
+     19.12,
+     29.9,
+     6.36,
+     6.3
     ],
     "baseline_replan_ms": [
-     0.13,
-     0.13,
+     0.12,
      0.09,
-     0.08,
-     0.07
+     0.09,
+     0.07,
+     0.08
     ]
    },
    {
@@ -1479,7 +1479,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 14.19
+     "mean_replan_ms": 11.37
     },
     "urgency_first": {
      "needs": 10,
@@ -1495,7 +1495,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.1
+     "mean_replan_ms": 0.09
     },
     "solver_status": [
      "OPTIMAL",
@@ -1505,18 +1505,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     38.49,
-     19.48,
-     18.32,
-     7.65,
-     11.33
+     78.82,
+     16.52,
+     15.34,
+     5.13,
+     8.49
     ],
     "baseline_replan_ms": [
-     0.15,
+     0.13,
      0.09,
      0.08,
      0.09,
-     0.13
+     0.11
     ]
    },
    {
@@ -1537,7 +1537,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 12.68
+     "mean_replan_ms": 10.29
     },
     "urgency_first": {
      "needs": 8,
@@ -1553,7 +1553,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.08
+     "mean_replan_ms": 0.07
     },
     "solver_status": [
      "OPTIMAL",
@@ -1563,18 +1563,18 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     61.78,
-     13.96,
-     11.56,
-     12.9,
-     12.29
+     117.34,
+     10.89,
+     9.43,
+     9.54,
+     11.31
     ],
     "baseline_replan_ms": [
-     0.11,
+     0.12,
      0.08,
      0.07,
      0.07,
-     0.1
+     0.07
     ]
    },
    {
@@ -1595,7 +1595,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 34.65
+     "mean_replan_ms": 24.27
     },
     "urgency_first": {
      "needs": 9,
@@ -1611,7 +1611,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 0.11
+     "mean_replan_ms": 0.1
     },
     "solver_status": [
      "OPTIMAL",
@@ -1621,16 +1621,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     252.93,
-     71.95,
-     19.5,
-     26.62,
-     20.51
+     216.39,
+     41.9,
+     15.51,
+     22.08,
+     17.6
     ],
     "baseline_replan_ms": [
-     0.18,
-     0.13,
+     0.17,
      0.09,
+     0.08,
      0.09,
      0.13
     ]
@@ -1653,7 +1653,7 @@
      "blocked_trips": 0,
      "checker_violations": 0,
      "replans": 5,
-     "mean_replan_ms": 8.67
+     "mean_replan_ms": 7.27
     },
     "urgency_first": {
      "needs": 8,
@@ -1679,16 +1679,16 @@
      "OPTIMAL"
     ],
     "mavryx_replan_ms": [
-     90.88,
-     14.32,
-     4.52,
-     11.23,
-     4.62
+     186.48,
+     12.08,
+     2.57,
+     11.48,
+     2.95
     ],
     "baseline_replan_ms": [
-     0.12,
-     0.08,
-     0.07,
+     0.17,
+     0.09,
+     0.06,
      0.06,
      0.07
     ]
@@ -1698,26 +1698,26 @@
    "fulfilled_on_time": {
     "label": "Requests fulfilled by their deadline",
     "better": "higher",
-    "mavryx_mean": 5.133,
+    "mavryx_mean": 5.1,
     "baseline_mean": 3.767,
-    "mean_diff": 1.367,
+    "mean_diff": 1.333,
     "ci95": [
-     0.8,
-     2.0
+     0.767,
+     1.967
     ],
-    "mavryx_better": 18,
+    "mavryx_better": 17,
     "mavryx_worse": 1,
-    "ties": 11
+    "ties": 12
    },
    "mean_wait_critical_min": {
     "label": "Mean wait for critical requests (min; unserved counted as wait to T+720)",
     "better": "lower",
-    "mavryx_mean": 214.149,
+    "mavryx_mean": 215.016,
     "baseline_mean": 236.772,
-    "mean_diff": -22.623,
+    "mean_diff": -21.756,
     "ci95": [
-     -54.844,
-     9.52
+     -53.923,
+     10.365
     ],
     "mavryx_better": 17,
     "mavryx_worse": 5,
@@ -1863,10 +1863,10 @@
    }
   ],
   "replan_ms": {
-   "mavryx_median": 14.8,
-   "mavryx_p95": 52.0,
-   "mavryx_max": 80.1,
-   "baseline_median": 0.1,
+   "mavryx_median": 11.6,
+   "mavryx_p95": 57.7,
+   "mavryx_max": 101.9,
+   "baseline_median": 0.08,
    "replans": 100
   },
   "solver_status_counts": {
@@ -1980,5 +1980,5 @@
   },
   "agnes": null
  },
- "wall_seconds": 12.8
+ "wall_seconds": 26.0
 }

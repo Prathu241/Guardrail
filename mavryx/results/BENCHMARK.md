@@ -1,6 +1,6 @@
 # MAVRYX benchmark results
 
-Generated 2026-12-08T07:26:54+00:00 by `python -m mavryx.benchmark` (commit adf9246). All numbers are measured on **synthetic** scenarios; they are simulation results, not field results.
+Generated 2026-12-08T07:37:43+00:00 by `python -m mavryx.benchmark` (commit 5598dcd). All numbers are measured on **synthetic** scenarios; they are simulation results, not field results.
 
 ## Planning: MAVRYX (CP-SAT) vs urgency-first
 
@@ -8,15 +8,15 @@ Generated 2026-12-08T07:26:54+00:00 by `python -m mavryx.benchmark` (commit adf9
 
 | Metric | MAVRYX mean | Urgency-first mean | Mean difference [95% CI] | MAVRYX better / worse / tie |
 |---|---:|---:|---:|---:|
-| Requests fulfilled by their deadline (higher is better) | 5.133 | 3.767 | 1.367 [0.8, 2.0] | 18 / 1 / 11 |
-| Mean wait for critical requests (min; unserved counted as wait to T+720) (lower is better) | 214.149 | 236.772 | -22.623 [-54.844, 9.52] | 17 / 5 / 8 |
+| Requests fulfilled by their deadline (higher is better) | 5.1 | 3.767 | 1.333 [0.767, 1.967] | 17 / 1 / 12 |
+| Mean wait for critical requests (min; unserved counted as wait to T+720) (lower is better) | 215.016 | 236.772 | -21.756 [-53.923, 10.365] | 17 / 5 / 8 |
 | Critical requests never reached (lower is better) | 1.1 | 1.2 | -0.1 [-0.3, 0.1] | 6 / 3 / 21 |
 | Requests that received nothing (lower is better) | 1.6 | 1.867 | -0.267 [-0.467, -0.1] | 7 / 0 / 23 |
 | Unmet food (kits) (lower is better) | 19.6 | 21.567 | -1.967 [-11.0, 5.1] | 1 / 1 / 28 |
 | Unmet water (litres) (lower is better) | 59.1 | 69.1 | -10 [-30.0, 0.0] | 1 / 0 / 29 |
 | Trips blocked by road closures (lower is better) | 0.033 | 0 | 0.033 [0.0, 0.1] | 0 / 1 / 29 |
 
-**Replanning time after a disruption** (100 replans): MAVRYX median 14.8 ms, p95 52.0 ms, max 80.1 ms; urgency-first median 0.1 ms. CP-SAT statuses: {'OPTIMAL': 130}. Solver limit 5.0 s, 8 workers.
+**Replanning time after a disruption** (100 replans): MAVRYX median 11.6 ms, p95 57.7 ms, max 101.9 ms; urgency-first median 0.08 ms. CP-SAT statuses: {'OPTIMAL': 130}. Solver limit 5.0 s, 1 workers.
 
 **Checker violations in these runs:** MAVRYX 0, urgency-first 0.
 
@@ -67,8 +67,8 @@ Generated 2026-12-08T07:26:54+00:00 by `python -m mavryx.benchmark` (commit adf9
   "cpu_count": 4,
   "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
   "solver_seconds": 5.0,
-  "workers": 8,
-  "git_commit": "adf9246",
+  "workers": 1,
+  "git_commit": "5598dcd",
   "noise_sigma": 0.15
 }
 ```

@@ -127,7 +127,7 @@ runs on three held-out synthetic earthquake families; both policies replan at ev
 - **Requests that received nothing:** fewer with MAVRYX (CI excludes zero).
 - **Checker:** 0 violations in all 60 closed-loop runs; caught 254 of 254 deliberately broken plans
   (mutations written by us, so this shows the rules work as intended, not completeness).
-- **Replanning after a disruption:** median ~13 ms, max ~0.1 s (CP-SAT proved optimal every time).
+- **Replanning after a disruption:** median ~12 ms, max ~0.1 s (CP-SAT proved optimal every time).
 - **Agnes extraction: not yet measured.** The scoring harness and 36 hand-labelled reports are
   in place; run `make benchmark-agnes` with a key. Until then we make no claim about Agnes accuracy.
 
