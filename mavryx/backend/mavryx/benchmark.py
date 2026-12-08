@@ -320,7 +320,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--agnes", action="store_true", help="also score Agnes extraction (needs AGNES_API_KEY)")
     ap.add_argument("--solver-seconds", type=float, default=5.0)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
     t0 = time.perf_counter()

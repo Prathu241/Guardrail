@@ -1,0 +1,34 @@
+name: mavryx
+
+on:
+  push:
+    paths: ["mavryx/**", ".github/workflows/mavryx.yml"]
+  pull_request:
+    paths: ["mavryx/**", ".github/workflows/mavryx.yml"]
+
+defaults:
+  run:
+    working-directory: mavryx
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -e "backend[dev]"
+      - run: cd frontend && npm ci && npm run build
+      - run: make lint
+      - run: make test
+      - name: Benchmark (synthetic, no Agnes key)
+        run: make benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mavryx-benchmark
+          path: mavryx/results/

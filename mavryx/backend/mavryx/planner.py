@@ -26,7 +26,8 @@ from .planning import PlanningInput, evaluate
 KG_SCALE = 10  # kg are scaled to integers for CP-SAT
 
 
-def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: int = 8) -> Plan:
+def plan(pi: PlanningInput, max_seconds: float = 5.0, slots: int = 4, workers: int = 1) -> Plan:
+    """workers=1 keeps results reproducible (multi-worker search breaks ties differently run to run)."""
     t0 = time.perf_counter()
     scn = pi.scenario
     H = scn.horizon
