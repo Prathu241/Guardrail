@@ -1,0 +1,10 @@
+.venv
+**/.venv
+runs
+**/runs
+audit
+.sentinel
+**/.sentinel
+proof
+.git
+**/__pycache__
